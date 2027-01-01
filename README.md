@@ -41,6 +41,7 @@ To look around, open the SVG in a browser.
 | Which features are drawn | the `[layers]` table in `themes/defaults.toml`: set any to `false` |
 | Towns, peaks, modern places, label positions | `places.py` |
 | Title, legend, inset, cross-section, 1519 and 2021 maps | `panels.py` |
+| English texts, for the web page | `english.py` |
 | How a layer is drawn | `layers.py`, or `relief.py` for the mountains |
 | Drawing order, sheet size, area shown | `build.py` |
 
@@ -57,6 +58,10 @@ To make a new color scheme, copy a file in `themes/` and build with its name. A 
 | `percolation` | Gold, rust and crimson, bright blue water (after the percolation pictures) |
 
 `prepare.py` keeps what it downloaded. To fetch something again, delete its file in `data/` and rerun it.
+
+## Web page
+
+[web/](web/README.md) is an interactive version of the same map: color schemes, layers, Spanish and English, and tips that explain what's under the pointer. `export_web.py` draws it with the same code as the print. It isn't published yet.
 
 ## Development
 
@@ -132,10 +137,12 @@ The map itself carries no credits, because it's for a wall at home. To publish i
 
 ### Traced maps
 
-- **Lakes, Nezahualcóyotl dike, altepetl borders**: adapted from [Div territorial 1519 Cuenca de México](https://commons.wikimedia.org/wiki/File:Div_territorial_1519_Cuenca_de_M%C3%A9xico.svg) by Sarumo74, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). That map is based on Charles Gibson's *Los aztecas bajo el dominio español* and on [Basin of Mexico 1519 map-es](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-es.svg) by Sémhur, after Yavidaxiu and historicair, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: fitted to real coordinates, recolored, and only these layers kept.
+- **Lakes, Nezahualcóyotl dike, altepetl borders, causeways of Cuitláhuac**: adapted from [Div territorial 1519 Cuenca de México](https://commons.wikimedia.org/wiki/File:Div_territorial_1519_Cuenca_de_M%C3%A9xico.svg) by Sarumo74, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). That map is based on Charles Gibson's *Los aztecas bajo el dominio español* and on [Basin of Mexico 1519 map-es](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-es.svg) by Sémhur, after Yavidaxiu and historicair, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: fitted to real coordinates, recolored, and only these layers kept.
 - **Tenochtitlan inset, Ahuítzotl dike**: adapted from [CD MEXICO EN 1519](https://commons.wikimedia.org/wiki/File:CD_MEXICO_EN_1519.svg) by Sarumo74, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes: fitted to real coordinates, recolored, labels replaced, modern places added.
 
-The base map of the lakes is share-alike, so a published version of this map may have to be CC BY-SA 4.0 too.
+### The map
+
+The base map of the lakes is share-alike, so this map is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) too, with the credits above.
 
 ### Other files in `moodboard/`
 
@@ -155,7 +162,7 @@ What was checked in January 2027, mostly against articles and summaries found on
 - **Town groups**: the eight groups follow Gibson's list, plus the Otomi north. Cuauhtitlán, Tultitlán and Tepotzotlán were Tepanec towns under Tlacopan, though Cuauhtitlán also had Chichimec roots and a pro-Mexica faction. Ecatepec had rulers of Mexica lineage. Culhuacán, Iztapalapan, Mexicaltzinco and Huitzilopochco were the four Culhua lordships. Tepoztlán was Xochimilca, like other towns in northeast Morelos.
 - **Coyoacán**: an altepetl of its own, not part of Tlacopan, though both were Tepanec. By 1519 it was under strong Mexica influence: Ahuitzotl had its ruler Tzutzumatzin executed. Horn counts Mixcoac as one of the four parts of Coyoacán. Tacubaya was probably an altepetl of its own, perhaps as Coyoacán's junior partner, but its status isn't clear.
 - **Milpa Alta**: the city government gives its old name as Malacachtepec Momoxco. Some chroniclers place it under Xochimilco, so it has that color ([Losada](https://www.redalyc.org/pdf/421/42119508.pdf)).
-- **Causeways**: the inset shows the three main ones, as dotted lines like the main streets inside the city. The Tlacopan one follows the source plan inside the city and today's street (México-Tenochtitlan, Ribera de San Cosme, México-Tacuba) west of it, because the plan draws it straight and stops about 500 m before the edge of the inset, while the street bends northwest toward Tacuba. That the causeway bent in the same place is an assumption, not archaeology. The other two already run close to today's streets: the southern one within about 30 m of Pino Suárez and Tlalpan beyond the Zócalo, the northern one within about 150 m of Brasil, Peralvillo and Misterios. The smaller ones to Azcapotzalco and Tenayuca in the source plan are left out. Exact routes, and where the southern one forked, are still debated.
+- **Causeways**: the inset shows the three main ones, as dotted lines like the main streets inside the city. The Tlacopan one follows the source plan inside the city and today's street (México-Tenochtitlan, Ribera de San Cosme, México-Tacuba) west of it, because the plan draws it straight and stops about 500 m before the edge of the inset, while the street bends northwest toward Tacuba. That the causeway bent in the same place is an assumption, not archaeology. The other two already run close to today's streets: the southern one within about 30 m of Pino Suárez and Tlalpan beyond the Zócalo, the northern one within about 150 m of Brasil, Peralvillo and Misterios. The smaller ones to Azcapotzalco and Tenayuca in the source plan are left out. Exact routes, and where the southern one forked, are still debated. The web page can also show them on the main map, all the way to the shore: along México-Tacuba, Misterios, and Tlalpan and Ermita Iztapalapa, which run close to the lines in the lake map. The branch to Coyoacán is a straight line between towns, and the two that joined Cuitláhuac to the shores are traced from the lake map.
 - **North and east**: Tepepulco (with Apan and Tlalanapan) belonged to Acolhuacan. Cempoala and Epazoyucan were altepetl that paid tribute to Tenochtitlan, and Epazoyucan to Texcoco as well, so marking them Acolhua is a simplification. Tizayucan and Temazcalapan are on the Acolhuacan page of the Matrícula de Tributos, which was only read in a search summary. Zultepec was an Acolhua town. Pachuca was settled before the conquest, but no source for an altepetl there turned up, so it is marked as a modern place.
 - **Positions**: the hand-entered Azcapotzalco, Iztapalapan, Mixcoac, Acolman, Tultitlán, Tlalmanalco and Pachuca are within 1 km of Wikipedia's coordinates. Cuauhtitlán wasn't checked.
 - **Populations**: see Sources. McCaa's comparison table gives 1 to 1.2 million (Sanders), 1.5 million (Gibson) and 1.3 to 2.7 million (Whitmore).
@@ -192,3 +199,4 @@ Other limits:
 - [x] 6. Credits and licenses in this file; none on the map, which is for a wall at home
 - [x] 7. Print-ready PDF and a test page at actual size
 - [ ] 8. Check the test page on paper, then print the map
+- [ ] 9. Web page: works locally, see `web/README.md` for what's left before publishing

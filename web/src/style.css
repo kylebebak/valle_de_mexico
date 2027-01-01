@@ -1,0 +1,61 @@
+/* The colors come from the theme: see applyColors in main.ts */
+:root {
+  --outside: #f3e7cf; --panel: #fdf3df; --text: #2b1512; --muted: #7a5a4a; --border: #5b2416; --accent: #7d1330;
+  --ui: "Avenir Next", "Nunito Sans Variable", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--outside); color: var(--text); font: 14px/1.4 var(--ui); }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#stage { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+#stage.dragging { cursor: grabbing; }
+#stage svg { position: absolute; display: block; will-change: transform; pointer-events: none; }
+/* Only what has a tip listens to the pointer, so the browser doesn't have to check thousands of dots */
+#stage [data-tip] { pointer-events: auto; }
+#stage #built-2021 { pointer-events: none; }
+/* Same lettering as the print where the system has it, and the closest free fonts elsewhere */
+#stage [font-family^="Avenir"] { font-family: "Avenir Next", "Nunito Sans Variable", "Helvetica Neue", Arial, sans-serif; }
+#stage [font-family^="Baskerville"] { font-family: Baskerville, "Baskervville Variable", Georgia, serif; }
+
+#loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); pointer-events: none; }
+#loading:empty { display: none; }
+
+#panel, #zoom button, #tip, #about { background: var(--panel); border: 1px solid color-mix(in srgb, var(--border) 35%, transparent); }
+#panel { position: fixed; top: 12px; right: 12px; width: 226px; max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 6px; padding: 10px 12px; }
+#panel.closed { width: auto; padding: 0; }
+#panel.closed > :not(header), #panel.closed .languages { display: none; }
+#panel header { display: flex; align-items: center; justify-content: space-between; }
+#panel h2 { margin: 10px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+#panel h2 label { font-size: inherit; }
+#panel label { display: flex; align-items: center; gap: 7px; padding: 1px 0; cursor: pointer; }
+#panel input { margin: 0; accent-color: var(--accent); flex: none; }
+#panel button { background: none; border: 0; padding: 1.5px 0; cursor: pointer; text-align: left; }
+#panel button:hover { text-decoration: underline; }
+#panel .languages button { padding: 2px 6px; color: var(--muted); }
+#panel .languages button[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+#panel .toggle { padding: 2px 6px; }
+#panel.closed .toggle { padding: 8px 12px; }
+#panel .links { display: flex; flex-direction: column; align-items: flex-start; }
+#panel footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--border) 25%, transparent); display: flex; flex-direction: column; align-items: flex-start; }
+.swatch { display: inline-flex; width: 30px; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--border) 50%, transparent); flex: none; }
+.swatch i { flex: 1; }
+
+@media (pointer: coarse) { #panel label, #panel button { padding-block: 5px; } }
+
+#zoom { position: fixed; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+#zoom button { width: 36px; height: 36px; border-radius: 6px; font-size: 18px; line-height: 1; cursor: pointer; }
+
+#tip { position: fixed; left: 0; top: 0; z-index: 5; max-width: 290px; padding: 7px 10px; border-radius: 5px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); pointer-events: none; font-size: 13.5px; }
+#tip b { display: block; }
+#tip[hidden] { display: none; }
+
+#about { color: inherit; max-width: 640px; width: calc(100vw - 32px); max-height: calc(100dvh - 48px); overflow-y: auto; border-radius: 8px; padding: 20px 24px; font-size: 15px; line-height: 1.5; }
+#about::backdrop { background: rgb(0 0 0 / 0.45); }
+#about h1 { margin: 0 0 8px; font-size: 22px; }
+#about h2 { margin: 20px 0 4px; font-size: 16px; }
+#about p { margin: 6px 0; }
+#about ul { margin: 6px 0; padding-left: 20px; }
+#about a { color: inherit; }
+#about .close { float: right; background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; padding: 4px; }
+#about .small { font-size: 13px; color: var(--muted); }

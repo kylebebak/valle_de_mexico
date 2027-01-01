@@ -15,6 +15,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 from skimage.graph import route_through_array
 
+import cityplan
 import relief
 from canvas import Attrs, Canvas, Theme
 from geo import BUILT_CELL_M, MODERN, NORTH_M, TO_UTM, WEST_M, Layers
@@ -60,7 +61,7 @@ def draw_relief(scene: Scene) -> None:
     image = relief.relief_image(scene.dem_soft, scene.soft_cell_m, scene.basin, frame, scene.theme["relief"])
     scene.canvas.add(
         f'<image id="relief" width="{frame.width_mm}" height="{frame.height_mm:.2f}" preserveAspectRatio="none" '
-        f'xlink:href="data:image/jpeg;base64,{image}"/>'
+        f'xlink:href="data:image/jpeg;base64,{relief.jpeg_base64(image)}"/>'
     )
 
 
@@ -76,12 +77,14 @@ def draw_contours(scene: Scene) -> None:
 
 def draw_rivers(scene: Scene) -> None:
     canvas, style = scene.canvas, scene.theme["rivers"]
+    canvas.tip("river")
     canvas.group("rivers", opacity=style["opacity"])
     for river in scene.layers["rivers"]:
         line = shape(river["geometry"]).intersection(scene.bounds)
         if not line.is_empty:
             share = min(1, 0.3 + (river["area_km2"] / 900) ** 0.5)
             canvas.line(line, style["color"], scene.k * style["max_mm"] * share)
+    canvas.end()
     canvas.end()
 
 
@@ -90,7 +93,9 @@ def draw_divide(scene: Scene) -> None:
     edge = scene.basin.simplify(120).boundary
     canvas.group("divide")
     canvas.line(edge, style["color"], style["glow_mm"], opacity=style["glow_opacity"])
+    canvas.tip("divide")
     canvas.line(edge, style["color"], style["width_mm"])
+    canvas.end()
     canvas.end()
 
 
@@ -174,7 +179,9 @@ def draw_altepetl(scene: Scene) -> None:
         area, border = shape(entry["area"]), shape(entry["border"])
         band = border.buffer(style["band_m"]).intersection(area).intersection(near_basin)
         canvas.shape(band, fill=color, fill_opacity=style["band_opacity"])
+        canvas.tip(f"altepetl:{name}")
         canvas.line(border.intersection(near_basin), color, style["line_mm"] * scene.k)
+        canvas.end()
     canvas.end()
 
 
@@ -195,23 +202,32 @@ def draw_parks(scene: Scene) -> None:
     canvas, style = scene.canvas, scene.theme["modern_city"]
     canvas.group("parks-and-airport")
     for name, geometry in scene.layers["modern_places"].items():
+        canvas.tip(f"place:{name}")
         if name == "AICM":
             edge: Attrs = {"stroke": style["border"], "stroke_width": 0.35 * scene.k}
             canvas.shape(shape(geometry), fill=style["border"], fill_opacity=0.22, **edge)
         elif name in SHADED_MARKETS:
+            canvas.layer("markets")
             draw_area(canvas, scene.theme, shape(geometry), "market", scene.k)
+            canvas.end()
         elif name not in (*SMALL_PARKS, *INSET_SHADED_MARKETS):
             draw_area(canvas, scene.theme, shape(geometry), "park", scene.k)
+        canvas.end()
     canvas.end()
 
 
-def avenue_lines() -> list[LineString]:
+def avenue_key(streets: str) -> str:
+    """The main name of an avenue, from its pattern or from a label on it."""
+    return next(a.streets.split("|")[0] for a in AVENUES if re.search(a.streets, streets))
+
+
+def avenue_lines() -> dict[str, LineString]:
     """Each avenue as a single line along its middle, however many lanes and side streets it has."""
     streets: list[tuple[str, LineString]] = []
     for element in json.loads((MODERN / "avenues.json").read_text())["elements"]:
         name, points = element["tags"]["name"], element["geometry"]
         streets.append((name, LineString([TO_UTM.transform(p["lon"], p["lat"]) for p in points])))
-    lines: list[LineString] = []
+    line_by_avenue: dict[str, LineString] = {}
     for avenue in AVENUES:
         pavement = unary_union([line for name, line in streets if re.search(avenue.streets, name)]).buffer(70)
         west_m, south_m, east_m, north_m = pavement.buffer(200).bounds
@@ -227,16 +243,20 @@ def avenue_lines() -> list[LineString]:
         path = np.array(route_through_array(cost, *ends, geometric=True)[0], dtype=float)
         path = gaussian_filter1d(path, 6, axis=0, mode="nearest")
         xs, ys = west_m + (path[:, 1] + 0.5) * TRACE_CELL_M, north_m - (path[:, 0] + 0.5) * TRACE_CELL_M
-        lines.append(LineString(np.column_stack([xs, ys])).simplify(5))
-    return lines
+        line_by_avenue[avenue.streets.split("|")[0]] = LineString(np.column_stack([xs, ys])).simplify(5)
+    return line_by_avenue
 
 
 def draw_avenues(scene: Scene) -> None:
     canvas, style, k = scene.canvas, scene.theme["modern_city"], scene.k
-    avenues = unary_union(avenue_lines()).intersection(scene.bounds)
+    line_by_avenue = avenue_lines()
+    avenues = unary_union(list(line_by_avenue.values())).intersection(scene.bounds)
     canvas.group("avenues")
     canvas.line(avenues, style["casing"], style["avenue_casing_mm"] * k, opacity=0.9)
-    canvas.line(avenues, style["avenue"], style["avenue_mm"] * k)
+    for name, line in line_by_avenue.items():
+        canvas.tip(f"avenue:{name}")
+        canvas.line(line.intersection(scene.bounds), style["avenue"], style["avenue_mm"] * k)
+        canvas.end()
     canvas.end()
 
 
@@ -246,14 +266,30 @@ def draw_cdmx_border(scene: Scene) -> None:
     outline = LineString([TO_UTM.transform(*p) for p in border.exterior.coords]).simplify(60)
     outline = outline.intersection(scene.bounds)
     canvas.line(outline, style["casing"], style["casing_mm"] * scene.k, opacity=0.85)
+    canvas.tip("cdmx")
     canvas.line(outline, style["border"], style["border_mm"] * scene.k, stroke_dasharray="5 1.8 0.8 1.8")
+    canvas.end()
 
 
 def draw_waterworks(scene: Scene) -> None:
     canvas, style = scene.canvas, scene.theme["waterworks"]
     canvas.group("waterworks")
+    canvas.tip("dike")
     canvas.line(shape(scene.layers["dike"]), style["dike"], style["dike_mm"] * scene.k, stroke_dasharray="2.4 1.6")
     canvas.end()
+    canvas.end()
+
+
+def draw_causeways(scene: Scene) -> None:
+    """Off in print, where they'd run under the avenues. The web page can switch them on."""
+    canvas, style, k = scene.canvas, scene.theme["waterworks"], scene.k
+    lines = cityplan.CAUSEWAY_BY_NAME
+    casing = scene.theme["modern_city"]["casing"]
+    canvas.line(unary_union(list(lines.values())), casing, style["map_causeway_casing_mm"] * k)
+    for name, line in lines.items():
+        canvas.tip(f"causeway:{name}")
+        canvas.line(line, style["causeway"], style["map_causeway_mm"] * k)
+        canvas.end()
 
 
 def draw_lake_labels(scene: Scene) -> None:
@@ -261,7 +297,9 @@ def draw_lake_labels(scene: Scene) -> None:
     font: Attrs = {"font_family": style["water_font"], "font_style": "italic", "font_weight": 600}
     scene.canvas.group("lake-labels")
     for item in LAKE_LABELS:
+        scene.canvas.tip(f"lake:{item.text}")
         scene.canvas.text_along(item, scene.k, scene.theme["lakes"]["fill"], fill=style["water"], **font)
+        scene.canvas.end()
     scene.canvas.end()
 
 
@@ -280,7 +318,9 @@ def draw_altepetl_labels(scene: Scene) -> None:
     theme = scene.theme
     font: Attrs = {"font_family": theme["labels"]["water_font"], "font_style": "italic", "font_weight": 700}
     for item, altepetl in BORDER_LABELS:
+        scene.canvas.tip(f"altepetl:{altepetl}")
         scene.canvas.text_along(item, scene.k, theme["towns"]["halo"], fill=altepetl_color(theme, altepetl), **font)
+        scene.canvas.end()
 
 
 def draw_basin_label(scene: Scene) -> None:
@@ -288,8 +328,10 @@ def draw_basin_label(scene: Scene) -> None:
     x, y = canvas.lonlat(*BASIN_LABEL_AT)
     text: Attrs = {"text_anchor": "middle", "font_family": style["water_font"], "fill": style["range"]}
     text |= {"opacity": 0.8, "font_weight": 600}
+    canvas.tip("divide")
     canvas.text(x, y, "Cuenca de México", 15, style["basin_halo"], font_style="italic", **text)
     canvas.text(x, y + 15, f"{round(scene.basin.area / 1e6, -1):,.0f} km²", 13, style["basin_halo"], **text)
+    canvas.end()
 
 
 def label_offset(side: str, gap_mm: float, size_mm: float, lines: int = 1) -> tuple[float, float, str]:
@@ -315,6 +357,7 @@ def draw_peaks(scene: Scene) -> None:
         x_m, y_m, top_m = relief.find_summit(peak, scene.dem, frame)
         x, y = canvas.xy(x_m, y_m)
         r, size = (k * 6, k * 10) if peak.major else (k * 3.1, k * 4.9)
+        canvas.tip(f"peak:{peak.name}")
         # A small mountain: lit left face, dark right face, snow on the highest
         base, tip = y + r * 0.8, y - r
         left_side = f"M{x - r:.2f} {base:.2f}L{x:.2f} {tip:.2f}L"
@@ -335,6 +378,7 @@ def draw_peaks(scene: Scene) -> None:
         height = f"{round(top_m, -1):,} m"
         canvas.text(x + dx, y + dy, peak.name, size, style["halo"], font_weight=700 if peak.major else 600, **text)
         canvas.text(x + dx, y + dy + size * 0.88, height, size * 0.8, style["halo"], font_weight=500, **text)
+        canvas.end()
     canvas.end()
 
 
@@ -342,7 +386,9 @@ def draw_avenue_labels(scene: Scene) -> None:
     font, color = scene.theme["labels"]["font"], scene.theme["modern_city"]["avenue"]
     for item in AVENUE_LABELS:
         halo = scene.theme["towns"]["halo"]
+        scene.canvas.tip(f"avenue:{avenue_key(item.text)}")
         scene.canvas.text_along(item, scene.k, halo, fill=color, font_family=font, font_weight=600)
+        scene.canvas.end()
 
 
 def draw_towns(scene: Scene) -> None:
@@ -352,6 +398,7 @@ def draw_towns(scene: Scene) -> None:
         x, y = canvas.lonlat(town.lon, town.lat)
         r, size = {1: (3.6 * k, 8.4 * k), 2: (2.4 * k, 5.9 * k), 3: (1.7 * k, 4.7 * k)}[town.rank]
         color = scene.theme["groups"][town.group]
+        canvas.tip(f"town:{town.name}")
         canvas.circle(x, y, r, fill=color, stroke=style["ring"], stroke_width=outline_mm(scene.theme, r * 0.3))
         dx, dy, anchor = label_offset(town.side, r * 1.5, size, lines=2 if town.modern else 1)
         x, y = x + dx, y + dy + town.drop_mm * k
@@ -362,7 +409,10 @@ def draw_towns(scene: Scene) -> None:
             note_mm = max(size * 0.68, 3.9 * k)
             modern: Attrs = text | {"font_weight": 600, "font_style": "italic"}
             color = scene.theme["modern_city"]["border"]
+            canvas.layer("modern_places")
             canvas.text(x, y + note_mm * 1.08, f"({town.modern})", note_mm, style["halo"], fill=color, **modern)
+            canvas.end()
+        canvas.end()
     canvas.end()
 
 
@@ -372,10 +422,13 @@ def draw_modern_places(scene: Scene) -> None:
     font: Attrs = {"font_family": scene.theme["labels"]["font"], "font_weight": 700, "font_style": "italic"}
     canvas.group("modern-places")
     for name in SMALL_PARKS:
+        canvas.tip(f"place:{name}")
         draw_area(canvas, scene.theme, shape(scene.layers["modern_places"][name]), "park", 0.4 * k)
+        canvas.end()
     for place in MODERN_PLACES:
         x, y = canvas.lonlat(place.lon, place.lat)
         label_x, label_y = x + place.dx_mm * k, y + place.dy_mm * k
+        canvas.tip(f"place:{place.name}")
         if place.dy_mm > 8:
             leader = f"M{x:.2f} {y:.2f}L{label_x:.2f} {label_y - 3.4 * k:.2f}"
             canvas.path(leader, stroke=color, stroke_width=0.4 * k)
@@ -385,6 +438,7 @@ def draw_modern_places(scene: Scene) -> None:
             canvas.text(
                 label_x, label_y + i * 4.6 * k, line, 4.7 * k, halo, text_anchor=place.anchor, fill=color, **font
             )
+        canvas.end()
     canvas.end()
 
 
@@ -404,8 +458,10 @@ def draw_markets(scene: Scene) -> None:
     canvas.group("markets")
     for place in MARKETS:
         x, y = canvas.lonlat(place.lon, place.lat)
+        canvas.tip(f"place:{place.name}")
         if place.name not in SHADED_MARKETS:
             draw_market(canvas, theme, x, y, k)
         text: Attrs = font | {"text_anchor": place.anchor, "fill": theme["modern_city"]["border"]}
         canvas.text(x + place.dx_mm * k, y + place.dy_mm * k, place.name, 5.6 * k, theme["towns"]["halo"], **text)
+        canvas.end()
     canvas.end()

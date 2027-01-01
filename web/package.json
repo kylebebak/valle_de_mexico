@@ -1,0 +1,25 @@
+{
+  "name": "valle-de-mexico-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "map": "cd .. && uv run export_web.py",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc",
+    "check": "node scripts/check.ts",
+    "preview": "npm run build && vite preview",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/baskervville": "^6.0.2",
+    "@fontsource-variable/nunito-sans": "^6.0.2"
+  }
+}

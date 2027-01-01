@@ -96,13 +96,13 @@ BARRIOS: list[tuple[str, float, float, str]] = [
     ("TLATELOLCO", 2270, 2110, "barrio_tlatelolco"),
 ]
 
-# The three main causeways: text, then millimeters from the inset's top left corner, then angle
-CAUSEWAY_LABELS: list[tuple[str, float, float, float]] = [
-    ("Calzada de Tlacopan", 34, 100.5, 23),
-    ("Calzada de", 169.5, 27.5, -73),
-    ("Tepeyacac", 175.4, 29.3, -73),
-    ("Calzada de", 138.8, 211.9, -80),
-    ("Iztapalapan", 145, 213, -80),
+# The three main causeways: where to, text, then millimeters from the inset's top left corner, then angle
+CAUSEWAY_LABELS: list[tuple[str, str, float, float, float]] = [
+    ("Tlacopan", "Calzada de Tlacopan", 34, 100.5, 23),
+    ("Tepeyacac", "Calzada de", 169.5, 27.5, -73),
+    ("Tepeyacac", "Tepeyacac", 175.4, 29.3, -73),
+    ("Iztapalapan", "Calzada de", 138.8, 211.9, -80),
+    ("Iztapalapan", "Iztapalapan", 145, 213, -80),
 ]
 
 
@@ -149,9 +149,13 @@ def draw_commerce(canvas: Canvas, theme: Theme) -> None:
     """Where today's commerce fills the streets around Tepito, La Lagunilla and La Merced."""
     modern = theme["modern_city"]
     edge: Attrs = {"stroke": modern["market"], "stroke_width": 0.5}
-    for corners in COMMERCE_BY_MARKET.values():
+    canvas.layer("markets")
+    for name, corners in COMMERCE_BY_MARKET.items():
         commerce = Polygon([TO_UTM.transform(*p) for p in corners])
+        canvas.tip(f"commerce:{name}")
         canvas.shape(commerce, fill=modern["market"], fill_opacity=modern["street_market_opacity"], **edge)
+        canvas.end()
+    canvas.end()
 
 
 def draw_buildings(canvas: Canvas, theme: Theme) -> None:
@@ -170,10 +174,15 @@ def draw_dike_and_causeways(canvas: Canvas, theme: Theme) -> None:
     works = theme["waterworks"]
     for item in cityplan.read_plan():
         if item.layer == "albarradon":
+            canvas.tip("dike_ahuitzotl")
             canvas.line(item.geometry, works["dike"], 1.0)
+            canvas.end()
     dots = f"0 {works['causeway_gap_mm']}"
-    for line in cityplan.CAUSEWAYS:
+    for i, line in enumerate(cityplan.CAUSEWAYS):
+        name = cityplan.CAUSEWAY_NAMES[i] if i < len(cityplan.CAUSEWAY_NAMES) else ""
+        canvas.tip(f"causeway:{name}" if name else "causeway")
         canvas.line(line, works["causeway"], works["causeway_mm"], stroke_dasharray=dots)
+        canvas.end()
 
 
 def draw_inset(scene: Scene) -> None:
@@ -197,10 +206,18 @@ def draw_inset(scene: Scene) -> None:
     draw_buildings(canvas, theme)
 
     alameda = shape(scene.layers["modern_places"]["Alameda"])
+    canvas.layer("modern_places")
+    canvas.tip("place:Alameda")
     draw_area(canvas, theme, alameda, "park")
+    canvas.end()
+    canvas.end()
     draw_dike_and_causeways(canvas, theme)
+    canvas.layer("markets")
     for name in INSET_SHADED_MARKETS:
+        canvas.tip(f"place:{name}")
         draw_area(canvas, theme, shape(scene.layers["modern_places"][name]), "market")
+        canvas.end()
+    canvas.end()
     modern_text: Attrs = {
         "font_family": font,
         "fill": style["modern"],
@@ -209,28 +226,43 @@ def draw_inset(scene: Scene) -> None:
         "text_anchor": "middle",
     }
     x, y = canvas.xy(alameda.centroid.x, alameda.bounds[1])
+    canvas.layer("modern_places")
+    canvas.tip("place:Alameda")
     canvas.text(x - 7, y + 5.2, "Alameda", 5, halo, 0, **modern_text)
+    canvas.end()
+    canvas.end()
     causeway_text: Attrs = {"font_family": water, "font_style": "italic", "font_weight": 700, "text_anchor": "middle"}
     causeway_text["fill"] = theme["waterworks"]["causeway"]
-    for name, x_mm, y_mm, angle_deg in CAUSEWAY_LABELS:
-        canvas.text(left + x_mm, top + y_mm, name, DETAIL_MM, halo, angle_deg, **causeway_text)
+    for name, text_part, x_mm, y_mm, angle_deg in CAUSEWAY_LABELS:
+        canvas.tip(f"causeway:{name}")
+        canvas.text(left + x_mm, top + y_mm, text_part, DETAIL_MM, halo, angle_deg, **causeway_text)
+        canvas.end()
+    canvas.layer("modern_places")
     for place in INSET_PLACES:
         x, y = canvas.lonlat(place.lon, place.lat)
         label_x, label_y = x + place.dx_mm, y + place.dy_mm
         end_y = label_y + 0.6 if place.dy_mm < 0 else label_y - 4
+        canvas.tip(f"place:{place.name}")
         canvas.path(f"M{x:.2f} {y:.2f}L{label_x:.2f} {end_y:.2f}", stroke=style["modern"], stroke_width=0.4)
         canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=outline_mm(theme, 0.4))
         for i, line in enumerate(place.name.split("\n")):
             text = modern_text | {"text_anchor": place.anchor}
             canvas.text(label_x, label_y + i * 5, line, 5, halo, 0, **text)
+        canvas.end()
+    canvas.end()
+    canvas.layer("markets")
     for market in INSET_MARKETS:
         x, y = canvas.lonlat(market.lon, market.lat)
+        canvas.tip(f"place:{market.name}")
         if market.name not in INSET_SHADED_MARKETS:
             draw_market(canvas, theme, x, y, 1)
         text = modern_text | {"text_anchor": market.anchor}
         canvas.text(x + market.dx_mm, y + market.dy_mm, market.name, 5, halo, 0, **text)
+        canvas.end()
+    canvas.end()
 
     for name, x_px, y_px, color in BARRIOS:
+        canvas.tip(f"barrio:{name}")
         canvas.text(
             *canvas.xy(*cityplan.to_utm(x_px, y_px)),
             name,
@@ -243,8 +275,10 @@ def draw_inset(scene: Scene) -> None:
             text_anchor="middle",
             fill=style[color],
         )
+        canvas.end()
     for number, (x_px, y_px) in PX_BY_NUMBER.items():
         x, y = canvas.xy(*cityplan.to_utm(x_px, y_px))
+        canvas.tip(f"landmark:{number}")
         canvas.text(
             x,
             y + 1.3,
@@ -257,6 +291,7 @@ def draw_inset(scene: Scene) -> None:
             text_anchor="middle",
             fill=theme["panels"]["text"],
         )
+        canvas.end()
     lake_text: Attrs = {
         "font_family": water,
         "font_style": "italic",
@@ -264,9 +299,13 @@ def draw_inset(scene: Scene) -> None:
         "fill": theme["labels"]["water"],
         "text_anchor": "middle",
     }
+    canvas.tip("water")
     canvas.text(left + 68, top + 88, "agua dulce", 8, None, 0, **lake_text)
     canvas.text(left + 204, top + 62, "agua salobre", 8, None, 0, **lake_text)
+    canvas.end()
+    canvas.tip("dike_ahuitzotl")
     canvas.text(left + 206, top + 176, "Albarradón de Ahuítzotl", DETAIL_MM, None, 93, **lake_text)
+    canvas.end()
     canvas.end()
     canvas.rect(left, top, width, height, fill="none", stroke=theme["panels"]["border"], stroke_width=0.8)
     top_box = top + height - 29
@@ -320,6 +359,7 @@ def draw_inset(scene: Scene) -> None:
     draw_panel(canvas, Box(left, key_top, width, 65), theme)
     for i, name in enumerate(LANDMARKS):
         x, y = left + KEY_COLUMNS_MM[i // 8], key_top + 8.3 + (i % 8) * 7.4
+        canvas.tip(f"landmark:{i + 1}")
         canvas.text(
             x - 1.8,
             y,
@@ -333,6 +373,7 @@ def draw_inset(scene: Scene) -> None:
             fill=theme["panels"]["text"],
         )
         canvas.text(x, y, name, DETAIL_MM, None, 0, font_family=font, fill=theme["panels"]["text"])
+        canvas.end()
 
 
 def draw_section(scene: Scene) -> None:
@@ -341,6 +382,7 @@ def draw_section(scene: Scene) -> None:
     theme, map_frame = scene.theme, scene.canvas.frame
     style, font = theme["panels"], theme["labels"]["font"]
     canvas = sheet_canvas(scene.canvas.sheet)
+    canvas.tip("section")
     draw_panel(canvas, SECTION_BOX, theme)
     line = LineString([TO_UTM.transform(*p) for p in SECTION])
     distance_m = np.linspace(0, line.length, 3000)
@@ -383,6 +425,7 @@ def draw_section(scene: Scene) -> None:
     canvas.path(f"M{xs[city]:.2f} {lake_y:.2f}v-7", stroke=style["text"], stroke_width=0.35)
     scale_note = f"Exageración vertical: {SECTION_EXAGGERATION}×"
     canvas.text(left + 7, top + height - 2.6, scale_note, DETAIL_MM, font_family=font, fill=style["muted"])
+    canvas.end()
 
 
 def draw_before_after(scene: Scene) -> None:
@@ -396,6 +439,7 @@ def draw_before_after(scene: Scene) -> None:
     for i, (year, draw_small_map) in enumerate(draw_year.items()):
         canvas = Canvas(frame, sheet, left + 4 + i * 88, top + 4)
         area = Box(canvas.left_mm, canvas.top_mm, frame.width_mm, frame.height_mm)
+        canvas.tip(f"year:{year}")
         canvas.clip(f"year-{year}")
         canvas.rect(*area, fill=theme["inset"]["land"])
         draw_small_map(scene, canvas)
@@ -405,6 +449,7 @@ def draw_before_after(scene: Scene) -> None:
         middle, below = area.left + area.width / 2, area.top + area.height
         canvas.text(middle, below + 10.5, str(year), 10.5, font_weight=700, **text)
         canvas.text(middle, below + 18, POPULATION_BY_YEAR[year], DETAIL_MM, font_weight=500, **text)
+        canvas.end()
 
 
 def draw_1519(scene: Scene, canvas: Canvas) -> None:
@@ -469,12 +514,16 @@ def draw_title(scene: Scene) -> None:
     for i, (group, name) in enumerate(NAME_BY_GROUP.items()):
         y = y0 + 13 + i * row_mm
         ring: Attrs = {"stroke": theme["towns"]["ring"], "stroke_width": outline_mm(theme, 0.7)}
+        canvas.tip(f"group:{group}")
         canvas.circle(left + 4.5, y - 2.8, 3.5, fill=theme["groups"][group], **ring)
         canvas.text(left + 13, y, name, size, halo, **label)
+        canvas.end()
 
     note_y = y0 + 13 + len(NAME_BY_GROUP) * row_mm + 2
+    canvas.tip("altepetl")
     for i, line in enumerate(ALTEPETL_NOTE):
         canvas.text(left + 1, note_y + i * 8.2, line, 6.2, halo, font_style="italic", **label)
+    canvas.end()
 
     x0 = left + 122
     canvas.text(x0, y0, "SOBRE EL MAPA", 6.6, halo, **heading)
@@ -508,23 +557,26 @@ def draw_title(scene: Scene) -> None:
         text: Attrs = {"font_family": font, "font_weight": 600, "font_style": "italic", "fill": modern["border"]}
         canvas.text(x0 + 9, y + 2.2, "(Tacuba)", 5.8, halo, text_anchor="middle", **text)
 
-    rows: list[tuple[str, Callable[[float], None]]] = [
-        ("Límite de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
-        ("Límite de altépetl (solo algunos)", altepetl_key),
-        ("Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
-        ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
-        ("Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
-        ("Límite de la Ciudad de México hoy", border_key),
-        ("Avenida de hoy", avenue_key),
-        ("Parque de hoy", park_key),
-        ("Mercado de hoy", lambda y: draw_market(canvas, theme, x0 + 9, y, 1.3)),
-        ("Lugar de hoy", place_key),
-        ("Nombre de hoy", name_key),
+    # What its tip on the web page is called, text, and how to draw its symbol
+    rows: list[tuple[str, str, Callable[[float], None]]] = [
+        ("divide", "Límite de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
+        ("altepetl", "Límite de altépetl (solo algunos)", altepetl_key),
+        ("dike", "Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
+        ("river", "Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
+        ("built", "Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
+        ("cdmx", "Límite de la Ciudad de México hoy", border_key),
+        ("avenue", "Avenida de hoy", avenue_key),
+        ("park", "Parque de hoy", park_key),
+        ("market", "Mercado de hoy", lambda y: draw_market(canvas, theme, x0 + 9, y, 1.3)),
+        ("place", "Lugar de hoy", place_key),
+        ("name", "Nombre de hoy", name_key),
     ]
-    for i, (name, draw_key) in enumerate(rows):
+    for i, (tip, name, draw_key) in enumerate(rows):
         y = y0 + 13 + i * row_mm
+        canvas.tip(tip)
         draw_key(y - 2.8)
         canvas.text(x0 + 24, y, name, size, halo, **label)
+        canvas.end()
 
     bar_y = y0 + 13 + len(rows) * row_mm
     unit_mm = 10_000 * scene.canvas.frame.mm_per_m

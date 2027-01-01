@@ -47,6 +47,7 @@ MIN_POND_M2 = 10_000
 
 # Main roads and causeways, along the middle of the bands in the plan (UTM meters). The plan also has thin lines for
 # smaller causeways to Azcapotzalco and Tenayuca, which are left out.
+CAUSEWAY_NAMES = ("Tlacopan", "Tepeyacac", "Iztapalapan")  # the first three; the rest are streets inside the city
 CAUSEWAYS: list[LineString] = [
     # Tlacopan: along the plan inside the city, then along today's street, which bends toward Tacuba. The plan goes
     # straight on and stops before the edge of the inset.
@@ -82,6 +83,45 @@ CAUSEWAYS: list[LineString] = [
     LineString([(486_198, 2_149_176), (486_280, 2_149_746)]),
     LineString([(486_416, 2_148_912), (487_656, 2_148_733)]),
 ]
+
+
+# The same causeways all the way to the far shore, for the main map. They follow today's streets where those run where
+# the lake map has a causeway: México-Tacuba, Misterios, Tlalpan and Ermita Iztapalapa. The branch to Coyoacán goes
+# straight between towns, and the two at Cuitláhuac come from the lake map (path8156).
+CAUSEWAY_BY_NAME: dict[str, LineString] = {
+    "Tlacopan": LineString(
+        [
+            *CAUSEWAYS[0].coords[:-1],
+            (482_100, 2_150_343),
+            (481_800, 2_150_792),
+            (481_500, 2_151_007),
+            (481_200, 2_151_260),
+            (480_900, 2_151_472),
+            (480_600, 2_151_577),
+            (479_984, 2_151_229),
+        ]
+    ),
+    "Tepeyacac": LineString([*CAUSEWAYS[1].coords[:-1], (486_750, 2_152_300), (487_604, 2_154_700)]),
+    "Iztapalapan": LineString(
+        [
+            *CAUSEWAYS[2].coords,
+            (485_597, 2_145_000),
+            (485_450, 2_144_000),
+            (485_305, 2_143_000),
+            (485_167, 2_142_000),
+            (485_012, 2_141_000),
+            (484_960, 2_140_668),
+            (486_000, 2_140_545),
+            (487_000, 2_140_427),
+            (488_000, 2_140_314),
+            (489_000, 2_140_221),
+            (490_233, 2_140_476),
+        ]
+    ),
+    "Coyoacán": LineString([(484_960, 2_140_668), (484_372, 2_140_115), (482_817, 2_139_475)]),
+    "Cuitláhuac norte": LineString([(499_475, 2_131_555), (498_613, 2_132_661)]),
+    "Cuitláhuac sur": LineString([(499_338, 2_130_017), (498_266, 2_128_623)]),
+}
 
 
 def to_utm(x_px: float, y_px: float) -> tuple[float, float]:

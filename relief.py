@@ -80,7 +80,7 @@ def tinted_relief(dem: NDArray[np.float32], cell_m: float, style: dict[str, Any]
 
 def relief_image(
     dem: NDArray[np.float32], cell_m: float, basin: BaseGeometry, frame: Frame, style: dict[str, Any]
-) -> str:
+) -> Image.Image:
     rgb = tinted_relief(dem, cell_m, style) if "tint" in style else ramp_relief(dem, cell_m, style)
 
     grid = from_origin(frame.west_m, frame.north_m, cell_m, cell_m)
@@ -88,9 +88,12 @@ def relief_image(
     fade = (1 - ndimage.gaussian_filter(inside, 300 / cell_m))[..., None] * style["outside_fade"]
     fade *= 1 - style["high_peaks_show"] * np.clip((dem - 3500) / 900, 0, 1)[..., None]  # volcanoes straddle the divide
     rgb = rgb * (1 - fade) + np.array(ImageColor.getrgb(style["outside"])) * fade
+    return Image.fromarray(rgb.clip(0, 255).astype(np.uint8))
 
+
+def jpeg_base64(image: Image.Image) -> str:
     buffer = io.BytesIO()
-    Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).save(buffer, "JPEG", quality=92, subsampling=0)
+    image.save(buffer, "JPEG", quality=92, subsampling=0)
     return base64.b64encode(buffer.getvalue()).decode()
 
 

@@ -1,13 +1,14 @@
 """Draws map geometry and text into SVG, in millimeters."""
 
 from typing import Any, NamedTuple
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 import numpy as np
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
+from english import ENGLISH_BY_SPANISH
 from geo import TO_UTM
 from places import Label
 
@@ -104,6 +105,14 @@ class Canvas:
     def group(self, name: str, **attrs: str | float) -> None:
         self.add(f'<g id="{name}" {attributes(attrs)}>')
 
+    def layer(self, name: str) -> None:
+        """Start a group that the web page can switch off."""
+        self.add(f'<g data-layer="{name}">')
+
+    def tip(self, key: str) -> None:
+        """Start a group that the web page explains when the pointer is over it. The texts are in web/src/tips.ts."""
+        self.add(f"<g data-tip={quoteattr(key.replace('\n', ' '))}>")
+
     def end(self) -> None:
         self.add("</g>")
 
@@ -177,7 +186,9 @@ class Canvas:
         self.sheet.placed.append(Placed(text, outline))
         turn = f" rotate({angle_deg:.1f})" if angle_deg else ""
         place = f'transform="translate({x:.2f} {y:.2f}){turn}" font-size="{size_mm:.2f}"'
-        self.add(f"<text {place} {attributes(attrs)}>{escape(text)}</text>")
+        english = ENGLISH_BY_SPANISH.get(text)
+        translation = f" data-en={quoteattr(english)}" if english else ""  # the web page switches languages
+        self.add(f"<text {place} {attributes(attrs)}{translation}>{escape(text)}</text>")
 
     def text_along(self, label: Label, scale: float, halo: str | None = None, **attrs: str | float) -> None:
         (ax, ay), (bx, by) = self.lonlat(label.lon_a, label.lat_a), self.lonlat(label.lon_b, label.lat_b)

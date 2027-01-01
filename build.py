@@ -41,6 +41,7 @@ MAP_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
     ("avenues", layers.draw_avenues),
     ("cdmx_border", layers.draw_cdmx_border),
     ("waterworks", layers.draw_waterworks),
+    ("causeways", layers.draw_causeways),
     ("lake_labels", layers.draw_lake_labels),
     ("range_labels", layers.draw_range_labels),
     ("altepetl", layers.draw_altepetl_labels),
@@ -69,8 +70,7 @@ def load_theme(name: str) -> Theme:
     return theme
 
 
-def draw(theme: Theme, high_res_mountains: bool, round_dots: bool = False) -> Sheet:
-    sheet = Sheet(theme["labels"]["outline"], round_dots)
+def make_scene(theme: Theme, sheet: Sheet, high_res_mountains: bool) -> Scene:
     data: Layers = json.loads((DATA / "layers.json").read_text())
     city, lakes = cityplan.city_land(), shape(data["lakes"])
     if theme["layers"]["city"]:
@@ -78,7 +78,7 @@ def draw(theme: Theme, high_res_mountains: bool, round_dots: bool = False) -> Sh
         lakes = lakes.union(city.convex_hull.buffer(150).intersection(lakes.convex_hull))
     dem = relief.crop_dem(FRAME)
     cell_m = CELL_M if high_res_mountains else CELL_M * 2
-    scene = Scene(
+    return Scene(
         canvas=Canvas(FRAME, sheet),
         theme=theme,
         layers=data,
@@ -91,9 +91,16 @@ def draw(theme: Theme, high_res_mountains: bool, round_dots: bool = False) -> Sh
         soft_cell_m=cell_m,
         k=FRAME.mm_per_m / 0.0066,
     )
+
+
+def draw(theme: Theme, high_res_mountains: bool, round_dots: bool = False) -> Sheet:
+    sheet = Sheet(theme["labels"]["outline"], round_dots)
+    scene = make_scene(theme, sheet, high_res_mountains)
     for name, draw_layer in MAP_LAYERS + SYMBOL_LAYERS + PANELS:
         if theme["layers"][name]:
+            scene.canvas.layer(name)
             draw_layer(scene)
+            scene.canvas.end()
     return sheet
 
 
