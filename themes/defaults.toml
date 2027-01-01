@@ -89,7 +89,7 @@ ring = "#ffffff"
 [modern_city]
 color = "#4a1735"
 opacity = 0.62
-dot_mm = 0.62
+dot_mm = 0.5
 spacing_m = 260
 border = "#4a1735"
 border_mm = 1.0

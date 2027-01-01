@@ -68,7 +68,7 @@ def main() -> None:
     parser.add_argument("--theme", default="codex", help="a file in themes/")
     theme_name: str = parser.parse_args().theme
     OUT.mkdir(exist_ok=True)
-    svg = draw(load_theme(theme_name), high_res_mountains=True).svg(FRAME.width_mm, FRAME.height_mm)
+    svg = draw(load_theme(theme_name), high_res_mountains=True, round_dots=True).svg(FRAME.width_mm, FRAME.height_mm)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         write_pdf(browser, svg, FRAME.width_mm, round(FRAME.height_mm, 2), OUT / f"basin-{theme_name}.pdf")

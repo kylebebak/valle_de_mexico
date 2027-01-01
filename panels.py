@@ -435,7 +435,7 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
 def draw_2021(scene: Scene, canvas: Canvas) -> None:
     style, color = scene.theme["lakes"], scene.theme["modern_city"]["color"]
     canvas.shape(scene.lakes, fill="none", stroke=style["shore"], stroke_width=0.35, stroke_dasharray="1.2 0.9")
-    draw_built_dots(canvas, "built-2021", 420, stroke=color, stroke_width=0.48)
+    draw_built_dots(canvas, "built-2021", 420, 0.48, color, scene.theme["modern_city"]["opacity"])
     water = osm_water(MODERN / "water.json")
     canvas.shape(water, fill=style["fill"], stroke=style["shore"], stroke_width=0.2)
 

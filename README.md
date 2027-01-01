@@ -37,6 +37,7 @@ To look around, open the SVG in a browser.
 |---|---|
 | Colors, line widths, how dramatic the mountains are | a file in `themes/` |
 | How thick the light edges around text and symbols are | `outline` and `symbol_outline` under `[labels]` in `themes/defaults.toml` |
+| Size, spacing and strength of the dots for the built-up area | `dot_mm`, `spacing_m` and `opacity` under `[modern_city]` in `themes/defaults.toml` |
 | Which features are drawn | the `[layers]` table in `themes/defaults.toml`: set any to `false` |
 | Towns, peaks, modern places, label positions | `places.py` |
 | Title, legend, inset, cross-section, 1519 and 2021 maps | `panels.py` |

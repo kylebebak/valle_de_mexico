@@ -50,8 +50,9 @@ class Placed(NamedTuple):
 class Sheet:
     """The SVG being written, plus the outline of every label so that overlaps can be reported."""
 
-    def __init__(self, outline_ratio: float) -> None:
+    def __init__(self, outline_ratio: float, round_dots: bool = False) -> None:
         self.outline_ratio = outline_ratio  # of the light edge around text, to the text size
+        self.round_dots = round_dots  # see Canvas.dots
         self.parts: list[str] = []
         self.placed: list[Placed] = []
 
@@ -124,6 +125,19 @@ class Canvas:
     def path(self, data: str, **attrs: str | float) -> None:
         """A path already in sheet millimeters."""
         self.add(f'<path d="{data}" {attributes(attrs)}/>')
+
+    def dots(self, centers: list[tuple[float, float]], diameter_mm: float) -> None:
+        """Many small dots as one path, in the stroke and fill color of the group around it.
+
+        Lines of no length with round ends are quick to draw in a browser, but macOS leaves them out of a PDF when it's
+        zoomed out. Real circles are slower and show up everywhere.
+        """
+        if self.sheet.round_dots:
+            r = diameter_mm / 2
+            circle = f"a{r:.3f} {r:.3f} 0 1 0 {diameter_mm:.3f} 0a{r:.3f} {r:.3f} 0 1 0 {-diameter_mm:.3f} 0z"
+            self.path("".join(f"M{x - r:.2f} {y:.2f}{circle}" for x, y in centers))
+        else:
+            self.path("".join(f"M{x:.1f} {y:.1f}h0" for x, y in centers))
 
     def shape(self, geometry: BaseGeometry, **attrs: str | float) -> None:
         self.path(self.path_data(geometry), fill_rule="evenodd", stroke_linejoin="round", **attrs)

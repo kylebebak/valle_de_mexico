@@ -2,7 +2,7 @@
 
 import json
 import re
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -108,7 +108,13 @@ def draw_city(scene: Scene) -> None:
 
 
 def draw_built_dots(
-    canvas: Canvas, name: str, spacing_m: float, inside: BaseGeometry | None = None, **attrs: Any
+    canvas: Canvas,
+    name: str,
+    spacing_m: float,
+    dot_mm: float,
+    color: str,
+    opacity: float = 1,
+    inside: BaseGeometry | None = None,
 ) -> None:
     """A jittered stipple, denser where more ground is built up.
 
@@ -128,13 +134,17 @@ def draw_built_dots(
         size = int((frame.north_m - frame.south_m) / cell_m) + 1, int((frame.east_m - frame.west_m) / cell_m) + 1
         mask = rasterize([inside], size, transform=from_origin(frame.west_m, frame.north_m, cell_m, cell_m))
         keep &= mask[((frame.north_m - ys) / cell_m).astype(int), ((xs - frame.west_m) / cell_m).astype(int)] == 1
-    dots_by_tile: dict[tuple[int, int], list[str]] = {}
+    dots_by_tile: dict[tuple[int, int], list[tuple[float, float]]] = {}
     for x_m, y_m in zip(xs[keep], ys[keep], strict=True):
         x, y = canvas.xy(x_m, y_m)
-        dots_by_tile.setdefault((int(x // DOT_TILE_MM), int(y // DOT_TILE_MM)), []).append(f"M{x:.1f} {y:.1f}h0")
-    canvas.group(name, fill="none", stroke_linecap="round", **attrs)
+        dots_by_tile.setdefault((int(x // DOT_TILE_MM), int(y // DOT_TILE_MM)), []).append((x, y))
+    if canvas.sheet.round_dots:
+        canvas.group(name, fill=color, fill_opacity=opacity)
+    else:
+        stroke: Attrs = {"stroke": color, "stroke_opacity": opacity, "stroke_width": dot_mm}
+        canvas.group(name, fill="none", stroke_linecap="round", **stroke)
     for dots in dots_by_tile.values():
-        canvas.path("".join(dots))
+        canvas.dots(dots, dot_mm)
     canvas.end()
 
 
@@ -144,10 +154,10 @@ def draw_modern_city(scene: Scene) -> None:
         scene.canvas,
         "modern-city",
         style["spacing_m"],
+        round(style["dot_mm"] * scene.k, 2),
+        style["color"],
+        style["opacity"],
         scene.basin,
-        stroke=style["color"],
-        stroke_opacity=style["opacity"],
-        stroke_width=round(style["dot_mm"] * scene.k, 2),
     )
 
 
