@@ -13,8 +13,8 @@ import cityplan
 import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
-from layers import INSET_SHADED_MARKETS, Scene, draw_area, draw_built_dots, draw_market, outline_mm
-from places import INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TEPITO_STREET_MARKET, TOWNS
+from layers import INSET_SHADED_MARKETS, Scene, altepetl_color, draw_area, draw_built_dots, draw_market, outline_mm
+from places import GROUP_BY_ALTEPETL, INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TEPITO_STREET_MARKET, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
@@ -427,6 +427,13 @@ def draw_2021(scene: Scene, canvas: Canvas) -> None:
     canvas.shape(water, fill=style["fill"], stroke=style["shore"], stroke_width=0.2)
 
 
+ALTEPETL_NOTE = (
+    "Altépetl: ciudad-estado con",
+    "gobernante y tierras propias.",
+    "Puede tener varias etnias.",
+)
+
+
 def draw_title(scene: Scene) -> None:
     left, top, *_ = TITLE_BOX
     theme, sheet = scene.theme, scene.canvas.sheet
@@ -447,6 +454,10 @@ def draw_title(scene: Scene) -> None:
         canvas.circle(left + 4.5, y - 2.8, 3.5, fill=theme["groups"][group], **ring)
         canvas.text(left + 13, y, name, size, halo, **label)
 
+    note_y = y0 + 13 + len(NAME_BY_GROUP) * row_mm + 2
+    for i, line in enumerate(ALTEPETL_NOTE):
+        canvas.text(left + 1, note_y + i * 8.2, line, 6.2, halo, font_style="italic", **label)
+
     x0 = left + 122
     canvas.text(x0, y0, "SOBRE EL MAPA", 6.6, halo, **heading)
 
@@ -457,6 +468,10 @@ def draw_title(scene: Scene) -> None:
     def border_key(y: float) -> None:
         line_key(modern["casing"], modern["casing_mm"])(y)
         line_key(modern["border"], modern["border_mm"], "5 1.8 0.8 1.8")(y)
+
+    def altepetl_key(y: float) -> None:
+        for i, name in enumerate(GROUP_BY_ALTEPETL):
+            line_key(altepetl_color(theme, name), theme["altepetl"]["line_mm"] * 1.4)(y + (i - 1.5) * 2)
 
     def park_key(y: float) -> None:
         edge: Attrs = {"stroke": modern["casing"], "stroke_width": 0.45}
@@ -473,7 +488,7 @@ def draw_title(scene: Scene) -> None:
 
     rows: list[tuple[str, Callable[[float], None]]] = [
         ("Parteaguas de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
-        ("Límite de altépetl (solo algunos)", line_key(theme["groups"]["mexica"], theme["altepetl"]["line_mm"])),
+        ("Límite de altépetl (solo algunos)", altepetl_key),
         ("Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
         ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
         ("Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),

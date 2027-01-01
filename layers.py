@@ -151,12 +151,16 @@ def draw_modern_city(scene: Scene) -> None:
     )
 
 
+def altepetl_color(theme: Theme, name: str) -> str:
+    return theme["altepetl_colors"].get(name, theme["groups"][GROUP_BY_ALTEPETL[name]])
+
+
 def draw_altepetl(scene: Scene) -> None:
     canvas, style = scene.canvas, scene.theme["altepetl"]
     near_basin = scene.basin.intersection(scene.bounds)
     canvas.group("altepetl")
     for name, entry in scene.layers["altepetl"].items():
-        color = scene.theme["groups"][GROUP_BY_ALTEPETL[name]]
+        color = altepetl_color(scene.theme, name)
         area, border = shape(entry["area"]), shape(entry["border"])
         band = border.buffer(style["band_m"]).intersection(area).intersection(near_basin)
         canvas.shape(band, fill=color, fill_opacity=style["band_opacity"])
@@ -270,9 +274,7 @@ def draw_altepetl_labels(scene: Scene) -> None:
     theme = scene.theme
     font: Attrs = {"font_family": theme["labels"]["water_font"], "font_style": "italic", "font_weight": 700}
     for item, altepetl in BORDER_LABELS:
-        scene.canvas.text_along(
-            item, scene.k, theme["towns"]["halo"], fill=theme["groups"][GROUP_BY_ALTEPETL[altepetl]], **font
-        )
+        scene.canvas.text_along(item, scene.k, theme["towns"]["halo"], fill=altepetl_color(theme, altepetl), **font)
 
 
 def draw_basin_label(scene: Scene) -> None:

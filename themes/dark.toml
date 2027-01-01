@@ -39,6 +39,9 @@ text = "#fff8e6"
 halo = "#0d0e10"
 ring = "#0d0e10"
 
+[altepetl_colors]
+coyoacan = "#c9d4ff"
+
 [groups]
 mexica = "#ff5c93"
 tepaneca = "#7f9bff"

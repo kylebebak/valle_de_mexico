@@ -68,6 +68,9 @@ line_mm = 0.5
 band_m = 600              # soft band along the inside of each border
 band_opacity = 0.24
 
+[altepetl_colors]         # an altepetl not listed here takes the color of its group
+coyoacan = "#1a8cff"      # Tepanec like Tlacopan, so also blue, but a clear sky blue to tell them apart
+
 [groups]
 mexica = "#c2185b"
 tepaneca = "#2f3f9e"

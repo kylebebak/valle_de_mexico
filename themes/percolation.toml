@@ -47,6 +47,9 @@ range = "#6a1830"
 text = "#250b14"
 halo = "#fff6d8"
 
+[altepetl_colors]
+coyoacan = "#0070e0"      # deeper, to show on the bright lake
+
 [groups]
 mexica = "#d0106a"
 acolhua = "#0f7a3a"
