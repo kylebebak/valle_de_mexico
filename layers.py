@@ -1,7 +1,7 @@
 """The map itself, one function per layer. build.py decides which are drawn and in what order."""
 
 import json
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -28,6 +28,7 @@ from places import (
 )
 
 SMALL_PARKS = ("Alameda", "Parque México")  # drawn larger than life, on top of the roads
+DOT_TILE_MM = 25
 
 
 class Scene(NamedTuple):
@@ -102,8 +103,13 @@ def draw_city(scene: Scene) -> None:
     scene.canvas.shape(scene.city, fill=style["city"], stroke=style["city_edge"], stroke_width=0.35 * scene.k)
 
 
-def built_dots(canvas: Canvas, spacing_m: float, inside: BaseGeometry | None = None) -> str:
-    """Path data for a jittered stipple, denser where more ground is built up."""
+def draw_built_dots(
+    canvas: Canvas, name: str, spacing_m: float, inside: BaseGeometry | None = None, **attrs: Any
+) -> None:
+    """A jittered stipple, denser where more ground is built up.
+
+    One path per tile of the sheet, because browsers redraw every dot of a path that is even partly on screen.
+    """
     frame = canvas.frame
     built = np.load(MODERN / "built_2021.npy")
     rng = np.random.default_rng(1521)
@@ -118,19 +124,26 @@ def built_dots(canvas: Canvas, spacing_m: float, inside: BaseGeometry | None = N
         size = int((frame.north_m - frame.south_m) / cell_m) + 1, int((frame.east_m - frame.west_m) / cell_m) + 1
         mask = rasterize([inside], size, transform=from_origin(frame.west_m, frame.north_m, cell_m, cell_m))
         keep &= mask[((frame.north_m - ys) / cell_m).astype(int), ((xs - frame.west_m) / cell_m).astype(int)] == 1
-    return "".join(f"M{x:.1f} {y:.1f}h0" for x, y in (canvas.xy(*p) for p in zip(xs[keep], ys[keep], strict=True)))
+    dots_by_tile: dict[tuple[int, int], list[str]] = {}
+    for x_m, y_m in zip(xs[keep], ys[keep], strict=True):
+        x, y = canvas.xy(x_m, y_m)
+        dots_by_tile.setdefault((int(x // DOT_TILE_MM), int(y // DOT_TILE_MM)), []).append(f"M{x:.1f} {y:.1f}h0")
+    canvas.group(name, fill="none", stroke_linecap="round", **attrs)
+    for dots in dots_by_tile.values():
+        canvas.path("".join(dots))
+    canvas.end()
 
 
 def draw_modern_city(scene: Scene) -> None:
     style = scene.theme["modern_city"]
-    scene.canvas.path(
-        built_dots(scene.canvas, style["spacing_m"], scene.basin),
-        id="modern-city",
-        fill="none",
+    draw_built_dots(
+        scene.canvas,
+        "modern-city",
+        style["spacing_m"],
+        scene.basin,
         stroke=style["color"],
         stroke_opacity=style["opacity"],
         stroke_width=round(style["dot_mm"] * scene.k, 2),
-        stroke_linecap="round",
     )
 
 

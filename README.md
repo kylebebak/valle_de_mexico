@@ -24,6 +24,8 @@ uv run build.py --final            # full-resolution relief, for printing
 
 A build takes a few seconds, so try things. It lists any labels that overlap.
 
+To look around, open the SVG in a browser, or the PNG for the smoothest panning. Add `--png-width 8000` for a PNG you can zoom into (about half a minute).
+
 | To change | Edit |
 |---|---|
 | Colors, line widths, how dramatic the mountains are | a file in `themes/` |

@@ -13,7 +13,7 @@ import cityplan
 import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
-from layers import Scene, built_dots
+from layers import Scene, draw_built_dots
 from places import NAME_BY_GROUP, SECTION, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
@@ -378,7 +378,7 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
 def draw_2021(scene: Scene, canvas: Canvas) -> None:
     style, color = scene.theme["lakes"], scene.theme["modern_city"]["color"]
     canvas.shape(scene.lakes, fill="none", stroke=style["shore"], stroke_width=0.35, stroke_dasharray="1.2 0.9")
-    canvas.path(built_dots(canvas, 420), fill="none", stroke=color, stroke_width=0.48, stroke_linecap="round")
+    draw_built_dots(canvas, "built-2021", 420, stroke=color, stroke_width=0.48)
     water = osm_water(MODERN / "water.json")
     canvas.shape(water, fill=style["fill"], stroke=style["shore"], stroke_width=0.2)
 
