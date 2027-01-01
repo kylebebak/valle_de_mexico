@@ -109,7 +109,7 @@ LAKE_LABELS: list[Label] = [
     Label("Lago de Texcoco", -99.050, 19.545, -98.910, 19.545, 12),
     Label("Lago de Xaltocan", -99.085, 19.688, -99.000, 19.688, 5),
     Label("Lago de Zumpango", -99.170, 19.765, -99.088, 19.765, 4.4),
-    Label("Lago de Xochimilco", -99.100, 19.289, -99.020, 19.289, 5),
+    Label("Lago de Xochimilco", -99.0805, 19.2835, -99.0005, 19.2835, 5),
     Label("Lago de Chalco", -98.985, 19.283, -98.925, 19.283, 5),
 ]
 
@@ -127,10 +127,11 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Alameda", -99.1439, 19.4350, -3, 12, "end", True),
     ModernPlace("Parque\nMéxico", -99.1695, 19.4123, 2.4, 0.4, "start"),
     ModernPlace("Viveros", -99.1773, 19.3540, -1.2, 1.6, "end"),
+    ModernPlace("UNAM", -99.1861, 19.3216, 0, 1.7, "middle"),
+    ModernPlace("MNA", -99.1866, 19.4261, -3, 5.4, "middle", True),
     ModernPlace("Chapultepec", -99.1990, 19.4280, 0, -1.5, "middle"),
     ModernPlace("Bosque de Tlalpan", -99.2010, 19.2861, 0, 5, "middle"),
     ModernPlace("Desierto de\nlos Leones", -99.3135, 19.2870, 0, 0, "middle"),
-    ModernPlace("Milpa Alta", -99.0232, 19.1911, 2.4, 1.6, "start", True),
     ModernPlace("Pachuca", -98.7414, 20.1165, -2.4, 1.6, "end", True),
     ModernPlace("Ex convento", -99.3103, 19.3135, 2.2, 1.6, "start", True),
 ]
@@ -141,6 +142,18 @@ MARKETS: list[ModernPlace] = [
     ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 2, "start"),
     ModernPlace("Central de Abasto", -99.0907, 19.3731, 3.4, 0.6, "start"),
     ModernPlace("La Nueva Viga", -99.0988, 19.3698, -3.4, -2, "end"),
+]
+
+# In the Tenochtitlan inset
+INSET_MARKETS: list[ModernPlace] = [
+    ModernPlace("La Merced", -99.1239, 19.4263, 0, 6.6, "middle"),
+    ModernPlace("San Juan Pugibet", -99.1446, 19.4300, 0, 6.6, "middle"),
+    ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 1.7, "start"),
+]
+
+INSET_PLACES: list[ModernPlace] = [
+    ModernPlace("MUNAL", -99.1394, 19.4365, 8, -4.6, "middle", True),
+    ModernPlace("Bellas Artes", -99.1413, 19.4355, 7, 12.5, "middle", True),
 ]
 
 AVENUES: list[Avenue] = [
@@ -207,6 +220,7 @@ TOWNS: list[Town] = [
     Town("Apan", -98.4502, 19.7099, "acolhua", 3, "E"),
     Town("Zultepec", -98.6246, 19.5851, "acolhua", 3, "E", modern="Tecoaque"),
     Town("Xochimilco", -99.1018, 19.2629, "xochimilca", 2, "S"),
+    Town("Malacachtepec Momoxco", -99.0232, 19.1911, "xochimilca", 3, "S", modern="Milpa Alta"),
     Town("Cuitlahuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S", modern="Tláhuac"),
     Town("Mixquic", -98.9647, 19.2248, "cuitlahuaca", 3, "S"),
     Town("Xico", -98.9304, 19.2704, "chalca", 3, "S"),

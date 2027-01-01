@@ -107,26 +107,12 @@ SEEDS_BY_ALTEPETL: dict[str, list[tuple[float, float]]] = {
 USER_AGENT = {"User-Agent": "map-script/0.1"}
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-STREET_NAMES = (
-    "Reforma|Insurgentes|Eje Central|Lázaro Cárdenas|Tacuba|Pino Suárez|San Antonio Abad|Calzada de Tlalpan|Misterios|"
-    "Calzada de Guadalupe|Río Consulado|Chapultepec|Melchor Ocampo|Puente de Alvarado|Avenida Hidalgo|Avenida Juárez|"
-    "Calzada Vallejo|República de Argentina"
-)
 AVENUE_NAMES = (
     "^Avenida Paseo de la Reforma|^Avenida Insurgentes (Sur|Norte|Centro)$|Calzada de Tlalpan|San Antonio Abad|"
     "Avenida José María Pino Suárez|México *- *Tacuba|México-Tenochtitlan|Ribera de San Cosme|^Avenida Hidalgo$|"
     "^Calle Tacuba$"
 )
-LANDMARK_NAMES = (
-    "^(Plaza de la Constituci.n|Alameda Central|Plaza de las Tres Culturas|Catedral Metropolitana.*|Palacio Nacional)$"
-)
 QUERY_BY_FILE: dict[str, str] = {
-    "streets": f'''
-        way["highway"~"^(primary|secondary|trunk|tertiary|motorway)$"]["name"~"{STREET_NAMES}"]
-            (19.395,-99.185,19.475,-99.09);''',
-    "landmarks": f'''
-        (way["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12);
-        relation["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12););''',
     "water": """
         (way["natural"="water"]["name"](19.1,-99.3,20.1,-98.2)(if:length()>3000);
         relation["natural"="water"]["name"](19.1,-99.3,20.1,-98.2););""",
@@ -142,6 +128,10 @@ QUERY_BY_FILE: dict[str, str] = {
         way["leisure"="park"]["name"="Vivero Coyoacán"](19.34,-99.19,19.37,-99.16);
         rel["leisure"="nature_reserve"]["name"="Bosque de Tlalpan"](19.27,-99.23,19.31,-99.17);
         rel["boundary"="national_park"]["name"~"Desierto de los Leones"](19.25,-99.36,19.36,-99.26);
+        way["leisure"="nature_reserve"]["name"="Parque Nacional Cerro de la Estrella"](19.32,-99.12,19.37,-99.07);
+        rel["boundary"="protected_area"]["name"="Ejidos de Xochimilco y San Gregorio Atlapulco"]
+            (19.2,-99.2,19.35,-98.98);
+        way["amenity"]["name"="Universidad Nacional Autónoma de México"](19.30,-99.21,19.34,-99.16);
         way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););""",
 }
 # From the north tip of the cemetery to the edge of the forest
@@ -154,7 +144,7 @@ WORLDCOVER_BUILT = 50
 
 
 def download_modern() -> None:
-    """OpenStreetMap streets, landmarks, water and the CDMX border; built-up area for 2021."""
+    """OpenStreetMap avenues, parks, water and the CDMX border; built-up area for 2021."""
     MODERN.mkdir(parents=True, exist_ok=True)
     for name, body in QUERY_BY_FILE.items():
         query = urllib.parse.urlencode({"data": f"[out:json][timeout:60];{body}out geom;"}).encode()
@@ -289,7 +279,7 @@ def read_dike() -> LineString:
 
 
 def read_modern_places() -> dict[str, GeoJson]:
-    """Chapultepec by section, five more parks and the airport, as areas."""
+    """Chapultepec by section, seven more parks, the UNAM campus and the airport, as areas."""
     area_by_name: dict[str, BaseGeometry] = {}
     for element in json.loads((MODERN / "places.json").read_text())["elements"]:
         rings = [element] if "geometry" in element else element["members"]
@@ -312,6 +302,9 @@ def read_modern_places() -> dict[str, GeoJson]:
         "Viveros": area_by_name["Vivero Coyoacán"],
         "Bosque de Tlalpan": area_by_name["Bosque de Tlalpan"],
         "Desierto de los Leones": area_by_name["Parque Nacional Desierto de los Leones"],
+        "Cerro de la Estrella": area_by_name["Parque Nacional Cerro de la Estrella"],
+        "Xochimilco": area_by_name["Ejidos de Xochimilco y San Gregorio Atlapulco"],
+        "UNAM": area_by_name["Universidad Nacional Autónoma de México"],
         "AICM": area_by_name["Aeropuerto Internacional de la Ciudad de México"],
     }
     print("modern places, hectares:", {name: round(area.area / 1e4) for name, area in result.items()})

@@ -5,7 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -14,7 +14,7 @@ import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
 from layers import Scene, draw_built_dots, draw_market
-from places import MARKETS, NAME_BY_GROUP, SECTION, TOWNS
+from places import INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
@@ -31,8 +31,9 @@ LAKE_LEVEL_M = 2240
 # Ballparks for the whole basin: see README
 POPULATION_BY_YEAR: dict[int, str] = {1519: "1 a 1.5 millones de habitantes", 2021: "Unos 22 millones de habitantes"}
 
-INSET_CENTER_M = (485_560, 2_149_600)
-INSET_WIDTH_M = 5_250
+INSET_CENTER_M = (485_560, 2_149_000)
+INSET_WIDTH_M = 6_153
+ALAMEDA_OPACITY = 0.38
 # Where the names start in each column of the numbered list
 KEY_COLUMNS_MM = (9.0, 84.8, 174.5)
 
@@ -71,7 +72,7 @@ PX_BY_NUMBER: dict[int, tuple[float, float]] = {
     6: (2903, 3517),
     7: (3040, 3545),
     8: (2905, 3684),
-    9: (2234, 3340),
+    9: (2360, 3350),
     10: (2445, 3860),
     11: (3560, 4250),
     12: (2960, 4400),
@@ -88,25 +89,21 @@ PX_BY_NUMBER: dict[int, tuple[float, float]] = {
     23: (2190, 1640),
 }
 BARRIOS: list[tuple[str, float, float, str]] = [
-    ("MOYOTLAN", 2560, 4250, "barrio_tenochtitlan"),
+    ("MOYOTLAN", 2450, 4250, "barrio_tenochtitlan"),
     ("ZOQUIPAN", 3850, 3860, "barrio_tenochtitlan"),
-    ("CUEPOPAN", 2450, 2850, "barrio_tenochtitlan"),
+    ("CUEPOPAN", 2310, 2850, "barrio_tenochtitlan"),
     ("ATZACUALCO", 3740, 2870, "barrio_tenochtitlan"),
     ("NONOALCO", 530, 1230, "barrio_tlatelolco"),
     ("TLATELOLCO", 2270, 2110, "barrio_tlatelolco"),
 ]
-STREET_LABELS: list[tuple[str, float, float, float]] = [
-    ("Paseo de la Reforma", -99.1455, 19.4403, -52),
-    ("Av. Insurgentes", -99.1570, 19.4445, -80),
-    ("Eje Central", -99.1410, 19.4310, -81),
-]
 
 # The three main causeways: text, then millimeters from the inset's top left corner, then angle
 CAUSEWAY_LABELS: list[tuple[str, float, float, float]] = [
-    ("Calzada de Tlacopan", 32, 148, 8.3),
-    ("Calzada de Tepeyacac", 178, 34, -73),
-    ("Calzada de", 149, 208.9, -80),
-    ("Iztapalapan", 155.4, 210, -80),
+    ("Calzada de Tlacopan", 45, 122.5, 8.3),
+    ("Calzada de", 169.5, 27.5, -73),
+    ("Tepeyacac", 175.4, 29.3, -73),
+    ("Calzada de", 137.8, 218.9, -80),
+    ("Iztapalapan", 144, 220, -80),
 ]
 
 
@@ -119,15 +116,6 @@ def draw_panel(canvas: Canvas, where: Box, theme: Theme) -> None:
         stroke=style["border"],
         stroke_width=0.4,
     )
-
-
-def osm_lines(path: Path) -> BaseGeometry:
-    lines: list[LineString] = []
-    for element in json.loads(path.read_text())["elements"]:
-        points = [TO_UTM.transform(g["lon"], g["lat"]) for g in element.get("geometry", [])]
-        if len(points) > 1:
-            lines.append(LineString(points))
-    return unary_union(lines)
 
 
 def osm_water(path: Path) -> BaseGeometry:
@@ -190,10 +178,8 @@ def draw_inset(scene: Scene) -> None:
     canvas.rect(left, top, width, height, fill=theme["lakes"]["fill"])
     draw_plan(canvas, theme)
 
-    canvas.group("inset-modern")
-    canvas.shape(osm_lines(MODERN / "streets.json").buffer(26).buffer(-14), fill=style["modern"], fill_opacity=0.38)
-    canvas.line(osm_lines(MODERN / "landmarks.json"), style["modern"], 0.8)
-    canvas.end()
+    alameda = shape(scene.layers["modern_places"]["Alameda"])
+    canvas.shape(alameda, fill=style["modern"], fill_opacity=ALAMEDA_OPACITY)
     modern_text: Attrs = {
         "font_family": font,
         "fill": style["modern"],
@@ -201,19 +187,24 @@ def draw_inset(scene: Scene) -> None:
         "font_weight": 700,
         "text_anchor": "middle",
     }
-    for name, lon, lat, angle_deg in STREET_LABELS:
-        canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, angle_deg, **modern_text)
-    for name, lon, lat in (("Alameda Central", -99.1440, 19.4357), ("Plaza de las Tres Culturas", -99.1368, 19.4494)):
-        canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, 0, **modern_text)
-
+    x, y = canvas.xy(alameda.centroid.x, alameda.bounds[1])
+    canvas.text(x - 7, y + 5.2, "Alameda", 5, halo, 0, **modern_text)
     causeway_text: Attrs = {"font_family": water, "font_style": "italic", "font_weight": 700, "text_anchor": "middle"}
     causeway_text["fill"] = theme["waterworks"]["causeway"]
     for name, x_mm, y_mm, angle_deg in CAUSEWAY_LABELS:
         canvas.text(left + x_mm, top + y_mm, name, DETAIL_MM, halo, angle_deg, **causeway_text)
-    merced = MARKETS[0]
-    x, y = canvas.lonlat(merced.lon, merced.lat)
-    draw_market(canvas, theme, x, y, 1)
-    canvas.text(x, y + 7, merced.name, 5, halo, 0, **modern_text)
+    for place in INSET_PLACES:
+        x, y = canvas.lonlat(place.lon, place.lat)
+        label_x, label_y = x + place.dx_mm, y + place.dy_mm
+        end_y = label_y + 0.6 if place.dy_mm < 0 else label_y - 4
+        canvas.path(f"M{x:.2f} {y:.2f}L{label_x:.2f} {end_y:.2f}", stroke=style["modern"], stroke_width=0.4)
+        canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=0.4)
+        canvas.text(label_x, label_y, place.name, 5, halo, 0, **modern_text)
+    for market in INSET_MARKETS:
+        x, y = canvas.lonlat(market.lon, market.lat)
+        draw_market(canvas, theme, x, y, 1)
+        text = modern_text | {"text_anchor": market.anchor}
+        canvas.text(x + market.dx_mm, y + market.dy_mm, market.name, 5, halo, 0, **text)
 
     for name, x_px, y_px, color in BARRIOS:
         canvas.text(
@@ -249,9 +240,9 @@ def draw_inset(scene: Scene) -> None:
         "fill": theme["labels"]["water"],
         "text_anchor": "middle",
     }
-    canvas.text(left + 64, top + 112, "agua dulce", 8, None, 0, **lake_text)
-    canvas.text(left + 214, top + 78, "agua salobre", 8, None, 0, **lake_text)
-    canvas.text(left + 220, top + 205, "Albarradón de Ahuítzotl", DETAIL_MM, None, 93, **lake_text)
+    canvas.text(left + 68, top + 88, "agua dulce", 8, None, 0, **lake_text)
+    canvas.text(left + 204, top + 62, "agua salobre", 8, None, 0, **lake_text)
+    canvas.text(left + 206, top + 176, "Albarradón de Ahuítzotl", DETAIL_MM, None, 93, **lake_text)
     canvas.end()
     canvas.rect(left, top, width, height, fill="none", stroke=theme["panels"]["border"], stroke_width=0.8)
     top_box = top + height - 22
@@ -269,9 +260,11 @@ def draw_inset(scene: Scene) -> None:
         font_weight=700,
         fill=theme["panels"]["text"],
     )
-    swatch: Attrs = {"stroke": style["modern"], "stroke_opacity": 0.55, "stroke_width": 1.6}
-    canvas.path(f"M{left + 4} {top_box + 15.9}h8", **swatch)
-    canvas.text(left + 14, top_box + 18, "Calles y plazas de hoy", DETAIL_MM, font_family=font, fill=style["modern"])
+    canvas.rect(left + 4, top_box + 13.9, 5, 3.8, fill=style["modern"], fill_opacity=ALAMEDA_OPACITY)
+    draw_market(canvas, theme, left + 13.5, top_box + 15.8, 1)
+    canvas.circle(left + 19.5, top_box + 15.8, 1.1, fill=style["modern"])
+    note = "Parque, mercados y museos de hoy"
+    canvas.text(left + 24, top_box + 18, note, DETAIL_MM, font_family=font, fill=style["modern"])
     bar_mm = 1000 * frame.mm_per_m
     canvas.rect(left + 6, top_box - 7, bar_mm, 1.2, fill=theme["labels"]["water"])
     canvas.text(
