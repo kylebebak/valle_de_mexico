@@ -14,7 +14,7 @@ import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
 from layers import INSET_SHADED_MARKETS, Scene, altepetl_color, draw_area, draw_built_dots, draw_market, outline_mm
-from places import GROUP_BY_ALTEPETL, INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TEPITO_STREET_MARKET, TOWNS
+from places import COMMERCE_BY_MARKET, GROUP_BY_ALTEPETL, INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
@@ -98,7 +98,7 @@ BARRIOS: list[tuple[str, float, float, str]] = [
 
 # The three main causeways: text, then millimeters from the inset's top left corner, then angle
 CAUSEWAY_LABELS: list[tuple[str, float, float, float]] = [
-    ("Calzada de Tlacopan", 34, 121.7, 7.8),
+    ("Calzada de Tlacopan", 34, 110.8, 7.8),
     ("Calzada de", 169.5, 27.5, -73),
     ("Tepeyacac", 175.4, 29.3, -73),
     ("Calzada de", 138.8, 211.9, -80),
@@ -133,19 +133,33 @@ def osm_water(path: Path) -> BaseGeometry:
     return unary_union(polygons)
 
 
-def draw_plan(canvas: Canvas, theme: Theme) -> None:
-    """The city itself. Shape roles come from the layer and fill color used in the source file."""
+def draw_ground(canvas: Canvas, theme: Theme) -> None:
+    """The islands the city stood on. Shape roles come from the layer and fill color used in the source file."""
     style = theme["inset"]
     for item in cityplan.read_plan():
-        red = item.fill in ("#d7221c", "#d72a1c")
-        pale = item.fill in ("#ffffff", "#b8ebea", "#bde1df", "#bfe3e1", "#b9e9e8")
         if item.layer == "CIUDAD" and item.fill:
             canvas.shape(
                 item.geometry, fill=style["land"] if item.element_id == "rect5542" else style["land_tlatelolco"]
             )
         elif item.layer == "islas":
             canvas.shape(item.geometry, fill=style["island"], fill_opacity=0.55)
-        elif item.layer.startswith("CC MEX") and item.fill:
+
+
+def draw_commerce(canvas: Canvas, theme: Theme) -> None:
+    """Where today's commerce fills the streets around Tepito, La Lagunilla and La Merced."""
+    modern = theme["modern_city"]
+    edge: Attrs = {"stroke": modern["market"], "stroke_width": 0.5}
+    for corners in COMMERCE_BY_MARKET.values():
+        commerce = Polygon([TO_UTM.transform(*p) for p in corners])
+        canvas.shape(commerce, fill=modern["market"], fill_opacity=modern["street_market_opacity"], **edge)
+
+
+def draw_buildings(canvas: Canvas, theme: Theme) -> None:
+    style = theme["inset"]
+    for item in cityplan.read_plan():
+        red = item.fill in ("#d7221c", "#d72a1c")
+        pale = item.fill in ("#ffffff", "#b8ebea", "#bde1df", "#bfe3e1", "#b9e9e8")
+        if item.layer.startswith("CC MEX") and item.fill:
             fill = style["temple"] if red else style["market"] if pale else style["stone"]
             if item.fill in ("#a46e0e", "#ac7d11"):
                 fill = style["compound"]
@@ -178,14 +192,12 @@ def draw_inset(scene: Scene) -> None:
     halo = theme["towns"]["halo"]
     canvas.clip("inset")
     canvas.rect(left, top, width, height, fill=theme["lakes"]["fill"])
-    draw_plan(canvas, theme)
+    draw_ground(canvas, theme)
+    draw_commerce(canvas, theme)
+    draw_buildings(canvas, theme)
 
     alameda = shape(scene.layers["modern_places"]["Alameda"])
     draw_area(canvas, theme, alameda, "park")
-    tepito = Polygon([TO_UTM.transform(*p) for p in TEPITO_STREET_MARKET])
-    modern = theme["modern_city"]
-    edge: Attrs = {"stroke": modern["market"], "stroke_width": 0.5}
-    canvas.shape(tepito, fill=modern["market"], fill_opacity=modern["street_market_opacity"], **edge)
     draw_dike_and_causeways(canvas, theme)
     for name in INSET_SHADED_MARKETS:
         draw_area(canvas, theme, shape(scene.layers["modern_places"][name]), "market")
@@ -208,7 +220,8 @@ def draw_inset(scene: Scene) -> None:
         end_y = label_y + 0.6 if place.dy_mm < 0 else label_y - 4
         canvas.path(f"M{x:.2f} {y:.2f}L{label_x:.2f} {end_y:.2f}", stroke=style["modern"], stroke_width=0.4)
         canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=outline_mm(theme, 0.4))
-        canvas.text(label_x, label_y, place.name, 5, halo, 0, **modern_text)
+        for i, line in enumerate(place.name.split("\n")):
+            canvas.text(label_x, label_y + i * 5, line, 5, halo, 0, **modern_text)
     for market in INSET_MARKETS:
         x, y = canvas.lonlat(market.lon, market.lat)
         if market.name not in INSET_SHADED_MARKETS:
@@ -280,7 +293,7 @@ def draw_inset(scene: Scene) -> None:
     )
     draw_market(canvas, theme, left + 13.5, top_box + 15.8, 1)
     canvas.circle(left + 19.5, top_box + 15.8, 1.1, fill=style["modern"])
-    note = "Parque, mercados y museos de hoy"
+    note = "Parque, mercados y lugares de hoy"
     canvas.text(left + 24, top_box + 18, note, DETAIL_MM, font_family=font, fill=style["modern"])
     works = theme["waterworks"]
     key_dots: Attrs = {"stroke_linecap": "round", "stroke_dasharray": f"0 {works['causeway_gap_mm']}"}
@@ -487,7 +500,7 @@ def draw_title(scene: Scene) -> None:
         canvas.text(x0 + 9, y + 2.2, "(Tacuba)", 5.8, halo, text_anchor="middle", **text)
 
     rows: list[tuple[str, Callable[[float], None]]] = [
-        ("Parteaguas de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
+        ("Límite de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
         ("Límite de altépetl (solo algunos)", altepetl_key),
         ("Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
         ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),

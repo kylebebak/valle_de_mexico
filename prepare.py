@@ -134,12 +134,14 @@ QUERY_BY_FILE: dict[str, str] = {
             (19.2,-99.2,19.35,-98.98);
         way["landuse"]["name"="Central de Abasto de la Ciudad de México"](19.35,-99.12,19.39,-99.07);
         way["amenity"="marketplace"]["name"~"Merced$|Lagunilla|Tepito$"](19.42,-99.14,19.45,-99.11);
+        way["name"~"^Mercado de (Flores )?Jamaica$"](19.40,-99.13,19.42,-99.11);
         way["amenity"]["name"="Universidad Nacional Autónoma de México"](19.30,-99.21,19.34,-99.16);
         way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););""",
 }
 # Shaded in the Tenochtitlan inset. Tepito is mostly a street market, which has no outline in OpenStreetMap.
 BUILDINGS_BY_MARKET: dict[str, list[str]] = {
     "La Merced": ["Mercado La Merced", "Anexo de la Merced"],
+    "Jamaica": ["Mercado de Jamaica", "Mercado de Flores Jamaica"],
     "La Lagunilla": ["Mercado Lagunilla", "Mi Mercado Lagunilla Ropa y Tela"],
     "Tepito": [
         "Mercado 14 Tepito",

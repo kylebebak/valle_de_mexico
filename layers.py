@@ -32,9 +32,9 @@ from places import (
     TOWNS,
 )
 
-SMALL_PARKS = ("Alameda", "Parque México")  # drawn larger than life, on top of the roads
+SMALL_PARKS = ("Alameda", "Parque México")  # drawn on top of the roads, which would hide them
 SHADED_MARKETS = ("Central de Abasto",)  # big enough to show their real outline
-INSET_SHADED_MARKETS = ("La Merced", "La Lagunilla", "Tepito")
+INSET_SHADED_MARKETS = ("La Merced", "Jamaica", "La Lagunilla", "Tepito")
 DOT_TILE_MM = 25
 TRACE_CELL_M = 20
 
@@ -366,13 +366,11 @@ def draw_modern_places(scene: Scene) -> None:
     font: Attrs = {"font_family": scene.theme["labels"]["font"], "font_weight": 700, "font_style": "italic"}
     canvas.group("modern-places")
     for name in SMALL_PARKS:
-        # At true size they are about 2 mm across
-        area = shape(scene.layers["modern_places"][name]).buffer(90)
-        canvas.shape(area, fill=style["park"], stroke=halo, stroke_width=0.45 * k)
+        draw_area(canvas, scene.theme, shape(scene.layers["modern_places"][name]), "park", 0.4 * k)
     for place in MODERN_PLACES:
         x, y = canvas.lonlat(place.lon, place.lat)
         label_x, label_y = x + place.dx_mm * k, y + place.dy_mm * k
-        if place.dot and place.dy_mm > 8:
+        if place.dy_mm > 8:
             leader = f"M{x:.2f} {y:.2f}L{label_x:.2f} {label_y - 3.4 * k:.2f}"
             canvas.path(leader, stroke=color, stroke_width=0.4 * k)
         if place.dot:

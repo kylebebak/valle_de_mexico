@@ -133,7 +133,8 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("AICM", -99.0721, 19.4361, 0, -7.5, "middle"),
     ModernPlace("Estadio\nAzteca", -99.1505, 19.3029, -2.4, -0.6, "end", True),
     ModernPlace("Villa Olímpica", -99.1855, 19.2990, -2.4, 1.6, "end", True),
-    ModernPlace("Alameda", -99.1439, 19.4350, -3, 12, "end", True),
+    ModernPlace("Alameda", -99.1440, 19.4348, 7, 6.4, "end"),
+    ModernPlace("El Ángel", -99.1677, 19.4270, 2, 5.5, "middle", True),
     ModernPlace("Parque\nMéxico", -99.1695, 19.4123, 2.4, 0.4, "start"),
     ModernPlace("Viveros", -99.1773, 19.3540, -1.2, 1.6, "end"),
     ModernPlace("UNAM", -99.1861, 19.3216, 0, 1.7, "middle"),
@@ -159,26 +160,59 @@ INSET_MARKETS: list[ModernPlace] = [
     ModernPlace("La Lagunilla", -99.1364, 19.4428, 0, -5, "middle"),
     ModernPlace("Tepito", -99.1284, 19.4448, 0, 1, "middle"),
     ModernPlace("San Juan Pugibet", -99.1446, 19.4300, 0, 6.6, "middle"),
-    ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 1.7, "start"),
+    ModernPlace("Jamaica", -99.1228, 19.4084, -1, -3.6, "middle"),
 ]
 
-# Roughly where the street market fills the streets: between Peralvillo, Rivero, Avenida del Trabajo and Eje 1 Norte
-TEPITO_STREET_MARKET: list[LonLat] = [
-    (-99.1327, 19.4434),
-    (-99.1327, 19.446),
-    (-99.1326, 19.4475),
-    (-99.1323, 19.4487),
-    (-99.1302, 19.4482),
-    (-99.1276, 19.4475),
-    (-99.1257, 19.4471),
-    (-99.1244, 19.4448),
-    (-99.1232, 19.4429),
-    (-99.1257, 19.4429),
-    (-99.1308, 19.4432),
-]
+# Roughly where commerce fills the streets and not only the market halls: see README for the streets and sources
+COMMERCE_BY_MARKET: dict[str, list[LonLat]] = {
+    "Tepito": [
+        (-99.1327, 19.4434),
+        (-99.1327, 19.446),
+        (-99.1326, 19.4475),
+        (-99.1323, 19.4487),
+        (-99.1302, 19.4482),
+        (-99.1276, 19.4475),
+        (-99.1257, 19.4471),
+        (-99.1244, 19.4448),
+        (-99.1232, 19.4429),
+        (-99.1257, 19.4429),
+        (-99.1308, 19.4432),
+    ],
+    "La Lagunilla": [
+        (-99.1375, 19.4391),
+        (-99.1354, 19.4388),
+        (-99.1334, 19.4386),
+        (-99.1332, 19.4399),
+        (-99.1327, 19.4434),
+        (-99.1327, 19.4441),
+        (-99.1352, 19.4443),
+        (-99.1348, 19.4476),
+        (-99.1370, 19.4459),
+        (-99.1370, 19.4438),
+        (-99.1371, 19.4427),
+        (-99.1374, 19.4396),
+    ],
+    "La Merced": [
+        (-99.1323, 19.4317),
+        (-99.1289, 19.4313),
+        (-99.1254, 19.4309),
+        (-99.1252, 19.4283),
+        (-99.1216, 19.4279),
+        (-99.1197, 19.4279),
+        (-99.1201, 19.4248),
+        (-99.1235, 19.4251),
+        (-99.1237, 19.4240),
+        (-99.1258, 19.4243),
+        (-99.1256, 19.4256),
+        (-99.1280, 19.4259),
+        (-99.1300, 19.4262),
+        (-99.1330, 19.4262),
+    ],
+}
 INSET_PLACES: list[ModernPlace] = [
     ModernPlace("MUNAL", -99.1394, 19.4365, 8, -4.6, "middle", True),
     ModernPlace("Bellas Artes", -99.1413, 19.4355, 7, 12.5, "middle", True),
+    ModernPlace("Monumento a\nla Revolución", -99.1546, 19.4362, 0, 9, "middle", True),
 ]
 
 AVENUES: list[Avenue] = [
