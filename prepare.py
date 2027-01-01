@@ -110,8 +110,7 @@ OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 AVENUE_NAMES = (
     "^Avenida Paseo de la Reforma|^Avenida Insurgentes (Sur|Norte|Centro)$|Calzada de Tlalpan|San Antonio Abad|"
-    "Avenida José María Pino Suárez|México *- *Tacuba|México-Tenochtitlan|Ribera de San Cosme|^Avenida Hidalgo$|"
-    "^Calle Tacuba$"
+    "Avenida José María Pino Suárez"
 )
 QUERY_BY_FILE: dict[str, str] = {
     "water": """
@@ -151,6 +150,9 @@ BUILDINGS_BY_MARKET: dict[str, list[str]] = {
     ],
 }
 # From the north tip of the cemetery to the edge of the forest
+# Los Dinamos has no outline in OpenStreetMap, so it's the basin of the Magdalena river above the park entrance
+DINAMOS_ENTRANCE: tuple[float, float] = (-99.2465, 19.3012)
+DINAMOS_WINDOW_M = (462_000, 2_121_000, 480_000, 2_141_000)  # west, south, east, north
 CHAPULTEPEC_CUT = [(-99.2055, 19.4160), (-99.2120, 19.4215)]
 
 WORLDCOVER_URL = (
@@ -367,17 +369,18 @@ def coarsen(dem: NDArray[np.float32], cell_m: int) -> NDArray[np.float32]:
     return dem[: rows * step, : cols * step].reshape(rows, step, cols, step).mean(axis=(1, 3))
 
 
-def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -> list[River]:
-    """Flood uphill from the lakes, remembering which way each cell drains, then keep the busiest channels."""
-    transform = from_origin(WEST_M, NORTH_M, RIVER_CELL_M, RIVER_CELL_M)
-    lake = rasterize([lakes], dem.shape, transform=transform).astype(bool)
-    allowed = rasterize([basin], dem.shape, transform=transform).astype(bool)
-    rows, cols = dem.shape
-    width = cols
+class Drainage(NamedTuple):
+    order: list[int]  # cells from the lowest up
+    downstream: NDArray[np.int64]  # the cell each one drains into, or -1
+
+
+def flood_uphill(dem: NDArray[np.float32], start: NDArray[np.bool_], blocked: NDArray[np.bool_]) -> Drainage:
+    """Climb from the starting cells, lowest ground first, remembering which way each cell drains."""
+    width = dem.shape[1]
     height_m = dem.ravel().tolist()
-    downstream = np.full(rows * cols, -1, np.int64)
-    done = (~allowed | lake).ravel().tolist()
-    queue: list[tuple[float, int]] = [(height_m[i], i) for i in np.flatnonzero(lake.ravel()).tolist()]
+    downstream = np.full(dem.size, -1, np.int64)
+    done = (blocked | start).ravel().tolist()
+    queue: list[tuple[float, int]] = [(height_m[i], i) for i in np.flatnonzero(start.ravel()).tolist()]
     heapq.heapify(queue)
     order: list[int] = []
     steps = (-width, width, -1, 1, -width - 1, -width + 1, width - 1, width + 1)
@@ -390,6 +393,43 @@ def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -
                 done[near] = True
                 downstream[near] = cell
                 heapq.heappush(queue, (max(level_m, height_m[near]), near))
+    return Drainage(order, downstream)
+
+
+def find_dinamos(dem: NDArray[np.float32]) -> Polygon:
+    """Everything that drains through the entrance of Los Dinamos."""
+    west_m, south_m, east_m, north_m = DINAMOS_WINDOW_M
+    rows = slice((NORTH_M - north_m) // CELL_M, (NORTH_M - south_m) // CELL_M)
+    cols = slice((west_m - WEST_M) // CELL_M, (east_m - WEST_M) // CELL_M)
+    window = dem[rows, cols]
+    edge = np.ones(window.shape, bool)
+    edge[1:-1, 1:-1] = False
+    order, downstream = flood_uphill(window, edge, np.zeros(window.shape, bool))
+    area = np.ones(window.size)
+    for cell in reversed(order):
+        if downstream[cell] >= 0:
+            area[downstream[cell]] += area[cell]
+    # The entrance is a few meters off the river, so take the busiest cell within 100 m
+    transform = from_origin(WEST_M + cols.start * CELL_M, NORTH_M - rows.start * CELL_M, CELL_M, CELL_M)
+    near = rasterize([Point(TO_UTM.transform(*DINAMOS_ENTRANCE)).buffer(100)], window.shape, transform=transform)
+    inside = np.zeros(window.size, bool)
+    inside[int(np.argmax(area * near.ravel()))] = True
+    for cell in order:
+        if downstream[cell] >= 0 and inside[downstream[cell]]:
+            inside[cell] = True
+    mask = ndimage.binary_opening(inside.reshape(window.shape), iterations=2)
+    polygons = [shape(g) for g, v in shapes(mask.astype(np.uint8), mask=mask, transform=transform) if v]
+    return max(polygons, key=lambda p: p.area).simplify(CELL_M * 1.5)
+
+
+def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -> list[River]:
+    """Find which way each cell drains toward the lakes, then keep the busiest channels."""
+    transform = from_origin(WEST_M, NORTH_M, RIVER_CELL_M, RIVER_CELL_M)
+    lake = rasterize([lakes], dem.shape, transform=transform).astype(bool)
+    allowed = rasterize([basin], dem.shape, transform=transform).astype(bool)
+    rows, cols = dem.shape
+    width = cols
+    order, downstream = flood_uphill(dem, lake, ~allowed)
     area = np.ones(rows * cols)
     for cell in reversed(order):
         if downstream[cell] >= 0:
@@ -460,12 +500,16 @@ def main() -> None:
     print("basin area km2:", round(basin.area / 1e6), "bounds", [round(b) for b in basin.bounds])
     rivers = find_rivers(coarsen(dem, RIVER_CELL_M), lakes, basin)
     print("river reaches:", len(rivers))
+    modern_places = read_modern_places()
+    desierto = shape(modern_places["Desierto de los Leones"])
+    dinamos = max(polygons_in(find_dinamos(dem).difference(desierto)), key=lambda p: p.area)
+    print("Los Dinamos, hectares:", round(dinamos.area / 1e4))
     layers: Layers = {
         "lakes": mapping(lakes),
         "basin": mapping(basin),
         "dike": mapping(read_dike()),
         "altepetl": read_altepetl(),
-        "modern_places": read_modern_places(),
+        "modern_places": modern_places | {"Los Dinamos": mapping(dinamos)},
         "rivers": rivers,
     }
     (DATA / "layers.json").write_text(json.dumps(layers))

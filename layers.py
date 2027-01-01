@@ -210,10 +210,6 @@ def avenue_lines() -> list[LineString]:
     streets: list[tuple[str, LineString]] = []
     for element in json.loads((MODERN / "avenues.json").read_text())["elements"]:
         name, points = element["tags"]["name"], element["geometry"]
-        middle = points[len(points) // 2]
-        in_center = -99.152 < middle["lon"] < -99.139 and 19.434 < middle["lat"] < 19.440
-        if name == "Avenida Hidalgo" and not in_center:
-            continue
         streets.append((name, LineString([TO_UTM.transform(p["lon"], p["lat"]) for p in points])))
     lines: list[LineString] = []
     for avenue in AVENUES:
@@ -237,10 +233,10 @@ def avenue_lines() -> list[LineString]:
 
 def draw_avenues(scene: Scene) -> None:
     canvas, style, k = scene.canvas, scene.theme["modern_city"], scene.k
-    dots: Attrs = {"stroke_dasharray": f"0 {style['avenue_gap_mm'] * k:.2f}"}
+    avenues = unary_union(avenue_lines()).intersection(scene.bounds)
     canvas.group("avenues")
-    for line in avenue_lines():
-        canvas.line(line.intersection(scene.bounds), style["avenue"], style["avenue_mm"] * k, **dots)
+    canvas.line(avenues, style["casing"], style["avenue_casing_mm"] * k, opacity=0.9)
+    canvas.line(avenues, style["avenue"], style["avenue_mm"] * k)
     canvas.end()
 
 

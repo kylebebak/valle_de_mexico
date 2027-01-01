@@ -94,7 +94,7 @@ PEAKS: list[Peak] = [
 ]
 
 RANGES: list[Label] = [
-    Label("SIERRA NEVADA", -98.610, 19.345, -98.555, 19.195, 12),
+    Label("SIERRA NEVADA", -98.624, 19.359, -98.569, 19.209, 12),
     Label("SIERRA DE LAS CRUCES", -99.545, 19.440, -99.440, 19.210, 12),
     Label("SIERRA DE MONTE ALTO", -99.560, 19.620, -99.390, 19.775, 8.5),
     Label("SIERRA DE TEPOTZOTLÁN", -99.300, 19.915, -99.060, 19.905, 8.5),
@@ -142,6 +142,7 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Chapultepec", -99.1990, 19.4280, 0, -1.5, "middle"),
     ModernPlace("Bosque de Tlalpan", -99.2010, 19.2861, 0, 5, "middle"),
     ModernPlace("Desierto de\nlos Leones", -99.3135, 19.2870, 0, 0, "middle"),
+    ModernPlace("Los Dinamos", -99.2915, 19.2540, 0, 0, "middle"),
     ModernPlace("Pachuca", -98.7414, 20.1165, -2.4, 1.6, "end", True),
     ModernPlace("Ex convento", -99.3103, 19.3135, 2.2, 1.6, "start", True),
 ]
@@ -213,13 +214,14 @@ INSET_PLACES: list[ModernPlace] = [
     ModernPlace("MUNAL", -99.1394, 19.4365, 8, -4.6, "middle", True),
     ModernPlace("Bellas Artes", -99.1413, 19.4355, 7, 12.5, "middle", True),
     ModernPlace("Monumento a\nla Revolución", -99.1546, 19.4362, 0, 9, "middle", True),
+    ModernPlace("Kiosco Morisco", -99.1568, 19.4497, 0, 8.5, "middle", True),
+    ModernPlace("Catedral", -99.1331, 19.4344, -4.2, 25, "end", True),
 ]
 
 AVENUES: list[Avenue] = [
     Avenue("Reforma", (-99.2391, 19.3908), (-99.1298, 19.4541)),
     Avenue("Insurgentes", (-99.1651, 19.2740), (-99.1155, 19.5030)),
     Avenue("Calzada de Tlalpan|San Antonio Abad|Pino Suárez", (-99.1671, 19.2793), (-99.1324, 19.4308)),
-    Avenue("Tacuba|San Cosme|México-Tenochtitlan|Avenida Hidalgo", (-99.1939, 19.4596), (-99.1339, 19.4351)),
 ]
 
 AVENUE_LABELS: list[Label] = [
@@ -227,7 +229,6 @@ AVENUE_LABELS: list[Label] = [
     Label("Insurgentes Sur", -99.1745, 19.3690, -99.1665, 19.3940, 3.9),
     Label("Av. de los Insurgentes", -99.1460, 19.4690, -99.1230, 19.4960, 3.9),
     Label("Calzada de Tlalpan", -99.1325, 19.2935, -99.1310, 19.3245, 3.9),
-    Label("Calz. México-Tacuba", -99.1850, 19.4590, -99.1560, 19.4460, 3.7),
 ]
 
 # Group assignments follow the usual broad scheme for around 1519 and are simplified: see README.

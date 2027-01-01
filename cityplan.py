@@ -42,11 +42,30 @@ def fit() -> tuple[complex, complex]:
     return complex(coef[0]), complex(coef[1])
 
 
+# Smaller gaps between blocks are filled in: on the main map they're specks, all outline and no water
+MIN_POND_M2 = 10_000
+
 # Main roads and causeways, along the middle of the bands in the plan (UTM meters). The plan also has thin lines for
 # smaller causeways to Azcapotzalco and Tenayuca, which are left out.
 CAUSEWAYS: list[LineString] = [
-    # Tlacopan: the plan stops at 482,995, and the rest continues in the same direction
-    LineString([(485_844, 2_149_013), (482_995, 2_149_402), (482_400, 2_149_483)]),
+    # Tlacopan: along the plan inside the city, then along today's street, which bends toward Tacuba. The plan goes
+    # straight on and stops before the edge of the inset.
+    LineString(
+        [
+            (485_844, 2_149_013),
+            (485_291, 2_149_084),
+            (484_850, 2_149_173),
+            (484_400, 2_149_283),
+            (483_950, 2_149_381),
+            (483_800, 2_149_438),
+            (483_350, 2_149_635),
+            (482_900, 2_149_816),
+            (482_750, 2_149_852),
+            (482_600, 2_149_926),
+            (482_450, 2_150_019),
+            (482_300, 2_150_111),
+        ]
+    ),
     LineString(  # Tepeyacac
         [
             (485_858, 2_149_002),
@@ -126,11 +145,16 @@ def read_plan() -> list[PlanShape]:
     return shapes
 
 
+def polygons_of(geometry: BaseGeometry) -> list[Polygon]:
+    return [g for g in getattr(geometry, "geoms", [geometry]) if isinstance(g, Polygon)]
+
+
 def city_land() -> BaseGeometry:
     """Outline of the built-up island, canals closed over."""
     blocks = [s.geometry for s in read_plan() if s.layer == "CIUDAD" and s.fill and s.fill.startswith("#")]
     land = unary_union(blocks).buffer(25)
-    return land.buffer(-25)
+    parts = polygons_of(land.buffer(-25))
+    return unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= MIN_POND_M2]) for p in parts])
 
 
 if __name__ == "__main__":

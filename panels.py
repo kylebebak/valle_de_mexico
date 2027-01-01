@@ -98,7 +98,7 @@ BARRIOS: list[tuple[str, float, float, str]] = [
 
 # The three main causeways: text, then millimeters from the inset's top left corner, then angle
 CAUSEWAY_LABELS: list[tuple[str, float, float, float]] = [
-    ("Calzada de Tlacopan", 34, 110.8, 7.8),
+    ("Calzada de Tlacopan", 34, 100.5, 23),
     ("Calzada de", 169.5, 27.5, -73),
     ("Tepeyacac", 175.4, 29.3, -73),
     ("Calzada de", 138.8, 211.9, -80),
@@ -221,7 +221,8 @@ def draw_inset(scene: Scene) -> None:
         canvas.path(f"M{x:.2f} {y:.2f}L{label_x:.2f} {end_y:.2f}", stroke=style["modern"], stroke_width=0.4)
         canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=outline_mm(theme, 0.4))
         for i, line in enumerate(place.name.split("\n")):
-            canvas.text(label_x, label_y + i * 5, line, 5, halo, 0, **modern_text)
+            text = modern_text | {"text_anchor": place.anchor}
+            canvas.text(label_x, label_y + i * 5, line, 5, halo, 0, **text)
     for market in INSET_MARKETS:
         x, y = canvas.lonlat(market.lon, market.lat)
         if market.name not in INSET_SHADED_MARKETS:
@@ -433,9 +434,9 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
 
 
 def draw_2021(scene: Scene, canvas: Canvas) -> None:
-    style, color = scene.theme["lakes"], scene.theme["modern_city"]["color"]
+    style, modern = scene.theme["lakes"], scene.theme["modern_city"]
     canvas.shape(scene.lakes, fill="none", stroke=style["shore"], stroke_width=0.35, stroke_dasharray="1.2 0.9")
-    draw_built_dots(canvas, "built-2021", 420, 0.48, color, scene.theme["modern_city"]["opacity"])
+    draw_built_dots(canvas, "built-2021", 420, modern["panel_dot_mm"], modern["color"], modern["opacity"])
     water = osm_water(MODERN / "water.json")
     canvas.shape(water, fill=style["fill"], stroke=style["shore"], stroke_width=0.2)
 
@@ -482,6 +483,10 @@ def draw_title(scene: Scene) -> None:
         line_key(modern["casing"], modern["casing_mm"])(y)
         line_key(modern["border"], modern["border_mm"], "5 1.8 0.8 1.8")(y)
 
+    def avenue_key(y: float) -> None:
+        line_key(modern["casing"], modern["avenue_casing_mm"])(y)
+        line_key(modern["avenue"], modern["avenue_mm"])(y)
+
     def altepetl_key(y: float) -> None:
         for i, name in enumerate(GROUP_BY_ALTEPETL):
             line_key(altepetl_color(theme, name), theme["altepetl"]["line_mm"] * 1.4)(y + (i - 1.5) * 2)
@@ -506,7 +511,7 @@ def draw_title(scene: Scene) -> None:
         ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
         ("Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
         ("Límite de la Ciudad de México hoy", border_key),
-        ("Avenida de hoy", line_key(modern["avenue"], modern["avenue_mm"], f"0 {modern['avenue_gap_mm']}")),
+        ("Avenida de hoy", avenue_key),
         ("Parque de hoy", park_key),
         ("Mercado de hoy", lambda y: draw_market(canvas, theme, x0 + 9, y, 1.3)),
         ("Lugar de hoy", place_key),

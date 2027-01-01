@@ -56,7 +56,7 @@ water_font = "Baskerville, Georgia, serif"
 water = "#06364b"
 range_opacity = 0.85
 symbol_outline = 0.7       # thickness of the edge around circles, squares and triangles: 0.5 = half, 0 = none
-outline = 0.18            # light edge around text, as a share of the text size
+outline = 0.15            # light edge around text, as a share of the text size
 
 [rivers]
 color = "#1f7f86"
@@ -89,15 +89,16 @@ ring = "#ffffff"
 [modern_city]
 color = "#4a1735"
 opacity = 0.62
-dot_mm = 0.5
+dot_mm = 0.45
+panel_dot_mm = 0.45       # in the small 2021 map, top right
 spacing_m = 260
 border = "#4a1735"
 border_mm = 1.0
-casing = "#fff6e2"         # light edge that lifts the CDMX border off other lines
+casing = "#fff6e2"         # light edge that lifts the CDMX border and the avenues off the rest
 casing_mm = 2.6
 avenue = "#d4570f"
-avenue_mm = 0.95          # dot size
-avenue_gap_mm = 1.9
+avenue_mm = 0.7
+avenue_casing_mm = 1.5    # light edge, in the casing color
 market = "#e39a00"
 market_opacity = 0.94
 street_market_opacity = 0.4 # Tepito, in the inset
