@@ -91,10 +91,6 @@ def draw_lakes(scene: Scene) -> None:
     lakes = scene.lakes.intersection(scene.bounds)
     canvas.group("lakes")
     canvas.shape(lakes, fill=style["fill"], stroke=style["shore"], stroke_width=style["shore_mm"])
-    count = style["ripple_count"]
-    for i in range(1, count + 1):
-        inner = lakes.buffer(-style["ripple_step_m"] * i * (1 + 0.08 * i))
-        canvas.line(inner, style["ripple"], style["ripple_mm"], opacity=round(0.75 * (1 - i / (count + 1)), 2))
     canvas.end()
 
 

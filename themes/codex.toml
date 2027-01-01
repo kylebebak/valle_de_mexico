@@ -18,7 +18,6 @@ outside = "#f3e7cf"       # land outside the basin fades toward this
 [lakes]
 fill = "#4fb0ae"
 shore = "#0f4f55"
-ripple = "#17757a"
 
 [divide]
 color = "#7d1330"

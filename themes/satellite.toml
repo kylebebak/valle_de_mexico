@@ -21,7 +21,6 @@ outside_fade = 0.72
 fill = "#123f63"
 shore = "#5c9a3a"
 shore_mm = 0.8
-ripple = "#3f83b0"
 
 [divide]
 color = "#d8491f"

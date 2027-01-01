@@ -21,6 +21,10 @@ SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
 BEFORE_AFTER_BOX = Box(804.0, 16.0, 180.0, 113.0)
 TITLE_BOX = Box(18.0, 18.0, 340.0, 190.0)
 
+# Text sizes shared by the panels; the legend is larger
+NAME_MM = 7.0
+DETAIL_MM = 5.8
+
 SECTION_EXAGGERATION = 4
 LAKE_LEVEL_M = 2240
 
@@ -29,6 +33,8 @@ POPULATION_BY_YEAR: dict[int, str] = {1519: "1 a 1.5 millones de habitantes", 20
 
 INSET_CENTER_M = (485_560, 2_149_600)
 INSET_WIDTH_M = 5_250
+# Where the names start in each column of the numbered list
+KEY_COLUMNS_MM = (9.0, 84.8, 174.5)
 
 LANDMARKS: list[str] = [
     "Recinto ceremonial",
@@ -37,7 +43,7 @@ LANDMARKS: list[str] = [
     "Casas de Moctezuma II",
     "Palacio de Axayácatl",
     "Cuicacalco",
-    "Plaza principal (hoy Zócalo)",
+    "Plaza principal (Zócalo)",
     "Palacio del tlilancalqui",
     "Casa de las Fieras",
     "Tianguis de Moyotlan",
@@ -85,15 +91,15 @@ BARRIOS: list[tuple[str, float, float, str]] = [
     ("MOYOTLAN", 2560, 4250, "barrio_tenochtitlan"),
     ("ZOQUIPAN", 3850, 3990, "barrio_tenochtitlan"),
     ("CUEPOPAN", 2450, 2850, "barrio_tenochtitlan"),
-    ("ATZACUALCO", 3850, 2870, "barrio_tenochtitlan"),
+    ("ATZACUALCO", 3740, 2870, "barrio_tenochtitlan"),
     ("NONOALCO", 530, 1230, "barrio_tlatelolco"),
     ("TLATELOLCO", 2270, 2110, "barrio_tlatelolco"),
 ]
 STREET_LABELS: list[tuple[str, float, float, float]] = [
     ("Paseo de la Reforma", -99.1455, 19.4403, -52),
     ("Av. Insurgentes", -99.1578, 19.4405, -80),
-    ("Eje Central", -99.1412, 19.4300, -81),
-    ("Pino Suárez", -99.1325, 19.4243, -81),
+    ("Eje Central", -99.1410, 19.4310, -81),
+    ("Pino Suárez", -99.1323, 19.4254, -81),
 ]
 
 
@@ -190,15 +196,15 @@ def draw_inset(scene: Scene) -> None:
         "text_anchor": "middle",
     }
     for name, lon, lat, angle_deg in STREET_LABELS:
-        canvas.text(*canvas.lonlat(lon, lat), name, 3.9, halo, angle_deg, **modern_text)
+        canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, angle_deg, **modern_text)
     for name, lon, lat in (("Alameda Central", -99.1440, 19.4357), ("Plaza de las Tres Culturas", -99.1368, 19.4494)):
-        canvas.text(*canvas.lonlat(lon, lat), name, 4.3, halo, 0, **modern_text)
+        canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, 0, **modern_text)
 
     for name, x_px, y_px, color in BARRIOS:
         canvas.text(
             *canvas.xy(*cityplan.to_utm(x_px, y_px)),
             name,
-            6.4,
+            NAME_MM,
             halo,
             8,
             font_family=font,
@@ -211,9 +217,9 @@ def draw_inset(scene: Scene) -> None:
         x, y = canvas.xy(*cityplan.to_utm(x_px, y_px))
         canvas.text(
             x,
-            y + 1,
+            y + 1.3,
             str(number),
-            4,
+            5,
             halo,
             0,
             font_family=font,
@@ -229,19 +235,19 @@ def draw_inset(scene: Scene) -> None:
         "text_anchor": "middle",
     }
     canvas.text(left + 64, top + 112, "agua dulce", 8, None, 0, **lake_text)
-    canvas.text(left + 218, top + 78, "agua salobre", 8, None, 0, **lake_text)
-    canvas.text(left + 220, top + 205, "Albarradón de Ahuítzotl", 5, None, 93, **lake_text)
+    canvas.text(left + 214, top + 78, "agua salobre", 8, None, 0, **lake_text)
+    canvas.text(left + 220, top + 205, "Albarradón de Ahuítzotl", DETAIL_MM, None, 93, **lake_text)
     canvas.end()
     canvas.rect(left, top, width, height, fill="none", stroke=theme["panels"]["border"], stroke_width=0.8)
-    top_box = top + height - 20
+    top_box = top + height - 22
     canvas.rect(
-        left, top_box, 128, 20, fill=theme["panels"]["background"], stroke=theme["panels"]["border"], stroke_width=0.4
+        left, top_box, 144, 22, fill=theme["panels"]["background"], stroke=theme["panels"]["border"], stroke_width=0.4
     )
     canvas.text(
         left + 4,
-        top_box + 8.5,
+        top_box + 9.5,
         "México-Tenochtitlan y Tlatelolco",
-        7.4,
+        8.4,
         None,
         0,
         font_family=water,
@@ -249,15 +255,15 @@ def draw_inset(scene: Scene) -> None:
         fill=theme["panels"]["text"],
     )
     swatch: Attrs = {"stroke": style["modern"], "stroke_opacity": 0.55, "stroke_width": 1.6}
-    canvas.path(f"M{left + 4} {top_box + 14.4}h8", **swatch)
-    canvas.text(left + 14, top_box + 16, "Calles y plazas de hoy", 4.8, font_family=font, fill=style["modern"])
+    canvas.path(f"M{left + 4} {top_box + 15.9}h8", **swatch)
+    canvas.text(left + 14, top_box + 18, "Calles y plazas de hoy", DETAIL_MM, font_family=font, fill=style["modern"])
     bar_mm = 1000 * frame.mm_per_m
     canvas.rect(left + 6, top_box - 7, bar_mm, 1.2, fill=theme["labels"]["water"])
     canvas.text(
         left + 6 + bar_mm / 2,
         top_box - 9,
         "1 km",
-        5,
+        DETAIL_MM,
         None,
         0,
         font_family=font,
@@ -266,14 +272,14 @@ def draw_inset(scene: Scene) -> None:
     )
 
     key_top = top + height + 3
-    draw_panel(canvas, Box(left, key_top, width, 56), theme)
+    draw_panel(canvas, Box(left, key_top, width, 65), theme)
     for i, name in enumerate(LANDMARKS):
-        x, y = left + 4 + (i // 8) * 80, key_top + 7.5 + (i % 8) * 6.3
+        x, y = left + KEY_COLUMNS_MM[i // 8], key_top + 8.3 + (i % 8) * 7.4
         canvas.text(
-            x + 6,
+            x - 1.8,
             y,
             str(i + 1),
-            4.5,
+            DETAIL_MM,
             None,
             0,
             font_family=font,
@@ -281,7 +287,7 @@ def draw_inset(scene: Scene) -> None:
             text_anchor="end",
             fill=theme["panels"]["text"],
         )
-        canvas.text(x + 8, y, name, 4.5, None, 0, font_family=font, fill=theme["panels"]["text"])
+        canvas.text(x, y, name, DETAIL_MM, None, 0, font_family=font, fill=theme["panels"]["text"])
 
 
 def draw_section(scene: Scene) -> None:
@@ -322,16 +328,16 @@ def draw_section(scene: Scene) -> None:
     text: Attrs = {"font_family": font, "fill": style["text"]}
     half = len(xs) // 2
     west, east = int(height_m[:half].argmax()), half + int(height_m[half:].argmax())
-    canvas.text(xs[west] - 3, ys[west] - 9, "Sierra de las Cruces", 5, font_weight=700, **text)
-    canvas.text(xs[west] - 3, ys[west] - 3.5, summit(west), 4.4, **text)
-    canvas.text(xs[east] - 6, ys[east] + 1, "Iztaccíhuatl", 5, font_weight=700, text_anchor="end", **text)
-    canvas.text(xs[east] - 7, ys[east] + 6.5, summit(east), 4.4, text_anchor="end", **text)
+    canvas.text(xs[west] - 3, ys[west] - 10.5, "Sierra de las Cruces", NAME_MM, font_weight=700, **text)
+    canvas.text(xs[west] - 3, ys[west] - 3.5, summit(west), DETAIL_MM, **text)
+    canvas.text(xs[east] - 6, ys[east] + 1, "Iztaccíhuatl", NAME_MM, font_weight=700, text_anchor="end", **text)
+    canvas.text(xs[east] - 7, ys[east] + 8, summit(east), DETAIL_MM, text_anchor="end", **text)
     city = int(np.argmin(abs(distance_m - line.project(Point(TO_UTM.transform(*SECTION[2]))))))
-    canvas.text(xs[city], lake_y - 14, "Tenochtitlan", 5, font_weight=700, text_anchor="middle", **text)
-    canvas.text(xs[city], lake_y - 8.5, f"{LAKE_LEVEL_M:,} m", 4.4, text_anchor="middle", **text)
+    canvas.text(xs[city], lake_y - 15.5, "Tenochtitlan", NAME_MM, font_weight=700, text_anchor="middle", **text)
+    canvas.text(xs[city], lake_y - 8.5, f"{LAKE_LEVEL_M:,} m", DETAIL_MM, text_anchor="middle", **text)
     canvas.path(f"M{xs[city]:.2f} {lake_y:.2f}v-7", stroke=style["text"], stroke_width=0.35)
     scale_note = f"Exageración vertical: {SECTION_EXAGGERATION}×"
-    canvas.text(left + 7, top + height - 3, scale_note, 4, font_family=font, fill=style["muted"])
+    canvas.text(left + 7, top + height - 2.6, scale_note, DETAIL_MM, font_family=font, fill=style["muted"])
 
 
 def draw_before_after(scene: Scene) -> None:
@@ -353,7 +359,7 @@ def draw_before_after(scene: Scene) -> None:
         text: Attrs = {"font_family": font, "text_anchor": "middle", "fill": style["text"]}
         middle, below = area.left + area.width / 2, area.top + area.height
         canvas.text(middle, below + 10.5, str(year), 10.5, font_weight=700, **text)
-        canvas.text(middle, below + 18, POPULATION_BY_YEAR[year], 5.2, font_weight=500, **text)
+        canvas.text(middle, below + 18, POPULATION_BY_YEAR[year], DETAIL_MM, font_weight=500, **text)
 
 
 def draw_1519(scene: Scene, canvas: Canvas) -> None:
@@ -363,7 +369,7 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
     canvas.shape(scene.city, fill=theme["modern_city"]["color"])
     font: Attrs = {"font_family": theme["labels"]["font"], "font_weight": 700, "fill": theme["towns"]["text"]}
     offset_by_town: dict[str, tuple[float, float, str]] = {
-        "Texcoco": (2.8, 1.5, "start"),
+        "Texcoco": (0, -3.2, "middle"),
         "Tenochtitlan": (2.8, 1.5, "start"),
         "Azcapotzalco": (-2.8, 0.3, "end"),
         "Tlacopan": (-2.8, 2.6, "end"),
@@ -372,7 +378,7 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
         x, y = canvas.lonlat(town.lon, town.lat)
         canvas.circle(x, y, 1.7, fill=theme["groups"][town.group], stroke=theme["towns"]["ring"], stroke_width=0.5)
         dx, dy, anchor = offset_by_town[town.name]
-        canvas.text(x + dx, y + dy, town.name, 4, theme["towns"]["halo"], text_anchor=anchor, **font)
+        canvas.text(x + dx, y + dy, town.name, 4.6, theme["towns"]["halo"], text_anchor=anchor, **font)
 
 
 def draw_2021(scene: Scene, canvas: Canvas) -> None:
@@ -391,24 +397,24 @@ def draw_title(scene: Scene) -> None:
     canvas, color = sheet_canvas(sheet), style["sheet_text"]
     canvas.text(left, top + 25, "Valle de México", 34, halo, font_family=serif, font_weight=700, fill=color)
     subtitle = "La cuenca, antes (1519) y ahora"
-    canvas.text(left + 1, top + 39, subtitle, 9, halo, font_family=serif, font_style="italic", fill=color)
+    canvas.text(left + 1, top + 40, subtitle, 11, halo, font_family=serif, font_style="italic", fill=color)
 
-    y0, row_mm, size = top + 56, 8.6, 5.6
+    y0, row_mm, size = top + 60, 11.4, 8
     label: Attrs = {"font_family": font, "fill": color}
     heading: Attrs = label | {"font_weight": 700, "letter_spacing": 0.5}
-    canvas.text(left + 1, y0, "ALTEPETL POR GRUPO", 5, halo, **heading)
+    canvas.text(left + 1, y0, "ALTEPETL POR GRUPO", 6.6, halo, **heading)
     for i, (group, name) in enumerate(NAME_BY_GROUP.items()):
-        y = y0 + 10 + i * row_mm
+        y = y0 + 13 + i * row_mm
         ring: Attrs = {"stroke": theme["towns"]["ring"], "stroke_width": 0.7}
-        canvas.circle(left + 4, y - 1.9, 2.6, fill=theme["groups"][group], **ring)
-        canvas.text(left + 10, y, name, size, halo, **label)
+        canvas.circle(left + 4.5, y - 2.8, 3.5, fill=theme["groups"][group], **ring)
+        canvas.text(left + 13, y, name, size, halo, **label)
 
-    x0 = left + 92
-    canvas.text(x0, y0, "SOBRE EL MAPA", 5, halo, **heading)
+    x0 = left + 122
+    canvas.text(x0, y0, "SOBRE EL MAPA", 6.6, halo, **heading)
 
     def line_key(color: str, width_mm: float, dash: str = "none") -> Callable[[float], None]:
         style: Attrs = {"stroke_linecap": "round", "stroke_dasharray": dash}
-        return lambda y: canvas.path(f"M{x0} {y:.2f}h14", stroke=color, stroke_width=width_mm, **style)
+        return lambda y: canvas.path(f"M{x0} {y:.2f}h18", stroke=color, stroke_width=width_mm, **style)
 
     def border_key(y: float) -> None:
         line_key(modern["casing"], modern["casing_mm"])(y)
@@ -416,14 +422,14 @@ def draw_title(scene: Scene) -> None:
 
     def park_key(y: float) -> None:
         edge: Attrs = {"stroke": modern["casing"], "stroke_width": 0.45}
-        canvas.rect(x0 + 2, y - 2, 10, 4, fill=modern["park"], fill_opacity=modern["park_opacity"], **edge)
+        canvas.rect(x0 + 2.5, y - 2.8, 13, 5.6, fill=modern["park"], fill_opacity=modern["park_opacity"], **edge)
 
     def place_key(y: float) -> None:
-        canvas.circle(x0 + 7, y, 1.1, fill=modern["border"], stroke=theme["towns"]["halo"], stroke_width=0.5)
+        canvas.circle(x0 + 9, y, 1.5, fill=modern["border"], stroke=theme["towns"]["halo"], stroke_width=0.5)
 
     def name_key(y: float) -> None:
         text: Attrs = {"font_family": font, "font_weight": 600, "font_style": "italic", "fill": modern["border"]}
-        canvas.text(x0 + 7, y + 1.7, "(Tacuba)", 4.4, halo, text_anchor="middle", **text)
+        canvas.text(x0 + 9, y + 2.2, "(Tacuba)", 5.8, halo, text_anchor="middle", **text)
 
     rows: list[tuple[str, Callable[[float], None]]] = [
         ("Parteaguas de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
@@ -439,14 +445,14 @@ def draw_title(scene: Scene) -> None:
         ("Nombre de hoy", name_key),
     ]
     for i, (name, draw_key) in enumerate(rows):
-        y = y0 + 10 + i * row_mm
-        draw_key(y - 1.9)
-        canvas.text(x0 + 19, y, name, size, halo, **label)
+        y = y0 + 13 + i * row_mm
+        draw_key(y - 2.8)
+        canvas.text(x0 + 24, y, name, size, halo, **label)
 
-    bar_y = y0 + 10 + len(rows) * row_mm + 4
+    bar_y = y0 + 13 + len(rows) * row_mm
     unit_mm = 10_000 * scene.canvas.frame.mm_per_m
     for i, fill in enumerate((color, halo)):
         canvas.rect(left + 1 + i * unit_mm, bar_y, unit_mm, 2.2, fill=fill, stroke=color, stroke_width=0.3)
     for i, name in enumerate(("0", "10", "20 km")):
         anchor = "middle" if i else "start"
-        canvas.text(left + 1 + i * unit_mm, bar_y + 9, name, 5, halo, text_anchor=anchor, **label)
+        canvas.text(left + 1 + i * unit_mm, bar_y + 10, name, 7, halo, text_anchor=anchor, **label)

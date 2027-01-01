@@ -13,7 +13,6 @@ exaggeration = 2.6        # vertical exaggeration of the shading
 [lakes]
 fill = "#17506f"
 shore = "#8fdcf5"
-ripple = "#5fb4d6"
 
 [divide]
 color = "#f2c230"

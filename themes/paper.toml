@@ -20,7 +20,6 @@ outside_fade = 0.74
 [lakes]
 fill = "#86c5d8"
 shore = "#1f5f78"
-ripple = "#2f86a5"
 
 [divide]
 color = "#b5341f"

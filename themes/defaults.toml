@@ -32,9 +32,6 @@ high_peaks_show = 0.9     # how much ground above 3,500 m escapes that fade
 
 [lakes]
 shore_mm = 0.35
-ripple_mm = 0.28          # lines echoing the shore
-ripple_count = 7
-ripple_step_m = 260
 
 [divide]
 width_mm = 0.9
