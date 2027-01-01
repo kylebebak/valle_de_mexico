@@ -1,6 +1,8 @@
-"""Hand-entered content: towns, peaks, labels, causeways. Positions are longitude, latitude."""
+"""Hand-entered content: towns, peaks, labels, avenues. Positions are longitude, latitude."""
 
 from typing import NamedTuple
+
+type LonLat = tuple[float, float]
 
 
 class Peak(NamedTuple):
@@ -43,9 +45,12 @@ class Town(NamedTuple):
     modern: str = ""  # today's name, where it is well known and really different
 
 
-class Route(NamedTuple):
-    name: str
-    points: list[tuple[float, float]]
+class Avenue(NamedTuple):
+    """One line on the map, traced between two points along the streets whose names match."""
+
+    streets: str
+    start: LonLat
+    end: LonLat
 
 
 # Positions from OpenStreetMap. Heights are read from the elevation data.
@@ -116,7 +121,7 @@ BORDER_LABELS: list[tuple[Label, str]] = [
 BASIN_LABEL_AT = (-98.395, 19.625)
 
 MODERN_PLACES: list[ModernPlace] = [
-    ModernPlace("Zócalo", -99.1331, 19.4326, 9, 20, "start", True),
+    ModernPlace("Zócalo", -99.1331, 19.4326, 2, 13.2, "start", True),
     ModernPlace("AICM", -99.0721, 19.4361, 0, -7.5, "middle"),
     ModernPlace("Villa Olímpica", -99.1855, 19.2990, -2.4, 1.6, "end", True),
     ModernPlace("Alameda", -99.1439, 19.4350, -3, 12, "end", True),
@@ -126,7 +131,23 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Bosque de Tlalpan", -99.2010, 19.2861, 0, 5, "middle"),
     ModernPlace("Desierto de\nlos Leones", -99.3135, 19.2870, 0, 0, "middle"),
     ModernPlace("Milpa Alta", -99.0232, 19.1911, 2.4, 1.6, "start", True),
+    ModernPlace("Pachuca", -98.7414, 20.1165, -2.4, 1.6, "end", True),
     ModernPlace("Ex convento", -99.3103, 19.3135, 2.2, 1.6, "start", True),
+]
+
+# Markets that still feed the city: see README
+MARKETS: list[ModernPlace] = [
+    ModernPlace("La Merced", -99.1239, 19.4263, 3.4, 2, "start"),
+    ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 2, "start"),
+    ModernPlace("Central de Abasto", -99.0907, 19.3731, 3.4, 0.6, "start"),
+    ModernPlace("La Nueva Viga", -99.0988, 19.3698, -3.4, -2, "end"),
+]
+
+AVENUES: list[Avenue] = [
+    Avenue("Reforma", (-99.2391, 19.3908), (-99.1298, 19.4541)),
+    Avenue("Insurgentes", (-99.1651, 19.2740), (-99.1155, 19.5030)),
+    Avenue("Calzada de Tlalpan|San Antonio Abad|Pino Suárez", (-99.1671, 19.2793), (-99.1324, 19.4308)),
+    Avenue("Tacuba|San Cosme|México-Tenochtitlan|Avenida Hidalgo", (-99.1939, 19.4596), (-99.1339, 19.4351)),
 ]
 
 AVENUE_LABELS: list[Label] = [
@@ -150,7 +171,7 @@ NAME_BY_GROUP: dict[str, str] = {
 }
 
 TOWNS: list[Town] = [
-    Town("Tenochtitlan", -99.1314, 19.4351, "mexica", 1, "E", 9),
+    Town("Tenochtitlan", -99.1314, 19.4351, "mexica", 1, "E"),
     Town("Tlatelolco", -99.1377, 19.4513, "mexica", 2, "E"),
     Town("Tepeyacac", -99.1179, 19.4849, "mexica", 3, "E", modern="La Villa"),
     Town("Ecatepec", -99.0461, 19.6041, "mexica", 2, "W"),
@@ -177,6 +198,14 @@ TOWNS: list[Town] = [
     Town("Teotihuacan", -98.8757, 19.6875, "acolhua", 2, "E"),
     Town("Otompan", -98.7584, 19.6992, "acolhua", 2, "E", modern="Otumba"),
     Town("Tepetlaoztoc", -98.8188, 19.5734, "acolhua", 3, "E"),
+    Town("Tizayucan", -98.9816, 19.8412, "acolhua", 3, "E"),
+    Town("Temazcalapan", -98.9005, 19.8297, "acolhua", 3, "E"),
+    Town("Cempoala", -98.6686, 19.9155, "acolhua", 2, "E", modern="Zempoala"),
+    Town("Epazoyucan", -98.6364, 20.0181, "acolhua", 3, "E"),
+    Town("Tepepulco", -98.5523, 19.7876, "acolhua", 2, "E", modern="Tepeapulco"),
+    Town("Tlalanapan", -98.6018, 19.8161, "acolhua", 3, "W", modern="Tlanalapa"),
+    Town("Apan", -98.4502, 19.7099, "acolhua", 3, "E"),
+    Town("Zultepec", -98.6246, 19.5851, "acolhua", 3, "E", modern="Tecoaque"),
     Town("Xochimilco", -99.1018, 19.2629, "xochimilca", 2, "S"),
     Town("Cuitlahuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S", modern="Tláhuac"),
     Town("Mixquic", -98.9647, 19.2248, "cuitlahuaca", 3, "S"),
@@ -189,80 +218,6 @@ TOWNS: list[Town] = [
     Town("Xaltocan", -99.0503, 19.7200, "norte", 2, "E"),
     Town("Tzompanco", -99.1007, 19.7973, "norte", 3, "E", modern="Zumpango"),
     Town("Tepoztlan", -99.0998, 18.9861, "xochimilca", 2, "E"),
-    Town("Pachuca", -98.7400, 20.1270, "norte", 3, "W"),
-]
-
-# Traced from the streets that replaced them: Misterios, Tacuba and San Cosme, Vallejo, Flores Magón and Camarones,
-# Tlalpan and Ermita-Iztapalapa.
-ROUTES: list[Route] = [
-    Route(
-        "Calzada de Tepeyacac",
-        [
-            (-99.1377, 19.4513),
-            (-99.131, 19.4531),
-            (-99.1264, 19.4647),
-            (-99.1243, 19.4704),
-            (-99.119, 19.4842),
-            (-99.1179, 19.4849),
-        ],
-    ),
-    Route(
-        "Calzada de Tlacopan",
-        [
-            (-99.133, 19.435),
-            (-99.1365, 19.4355),
-            (-99.1505, 19.4382),
-            (-99.1555, 19.4397),
-            (-99.1611, 19.442),
-            (-99.1655, 19.4435),
-            (-99.1711, 19.4482),
-            (-99.1773, 19.4541),
-            (-99.1829, 19.458),
-            (-99.1882, 19.4594),
-            (-99.1907, 19.4554),
-        ],
-    ),
-    Route(
-        "Calzada de Tenayuca",
-        [
-            (-99.1377, 19.4513),
-            (-99.138, 19.4563),
-            (-99.1434, 19.4665),
-            (-99.1503, 19.4852),
-            (-99.1589, 19.508),
-            (-99.1648, 19.5216),
-            (-99.168, 19.5322),
-        ],
-    ),
-    Route(
-        "Calzada de Azcapotzalco",
-        [
-            (-99.1377, 19.4513),
-            (-99.1458, 19.4524),
-            (-99.1525, 19.4541),
-            (-99.1639, 19.4558),
-            (-99.1683, 19.4567),
-            (-99.1711, 19.4621),
-            (-99.1762, 19.4684),
-            (-99.1819, 19.4742),
-            (-99.1847, 19.4777),
-            (-99.185, 19.484),
-        ],
-    ),
-    Route(
-        "Calzada de Iztapalapan",
-        [
-            (-99.133, 19.432),
-            (-99.138, 19.396),
-            (-99.141, 19.37),
-            (-99.1428, 19.3595),
-            (-99.1336, 19.3589),
-            (-99.1227, 19.3577),
-            (-99.1005, 19.3562),
-            (-99.093, 19.3583),
-        ],
-    ),
-    Route("Ramal de Coyoacan", [(-99.1428, 19.3595), (-99.1488, 19.355), (-99.1636, 19.3492)]),
 ]
 
 # The cross-section: over Muñeco (highest point of Las Cruces), Tenochtitlan, Iztaccíhuatl and a little beyond

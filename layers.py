@@ -1,6 +1,7 @@
 """The map itself, one function per layer. build.py decides which are drawn and in what order."""
 
 import json
+import re
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -8,27 +9,31 @@ from numpy.typing import NDArray
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy import ndimage
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from shapely.geometry import LineString, Polygon, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
+from skimage.graph import route_through_array
 
 import relief
 from canvas import Attrs, Canvas, Theme
 from geo import BUILT_CELL_M, MODERN, NORTH_M, TO_UTM, WEST_M, Layers
 from places import (
     AVENUE_LABELS,
+    AVENUES,
     BASIN_LABEL_AT,
     BORDER_LABELS,
     LAKE_LABELS,
+    MARKETS,
     MODERN_PLACES,
     PEAKS,
     RANGES,
-    ROUTES,
     TOWNS,
 )
 
 SMALL_PARKS = ("Alameda", "Parque México")  # drawn larger than life, on top of the roads
 DOT_TILE_MM = 25
+TRACE_CELL_M = 20
 
 
 class Scene(NamedTuple):
@@ -170,30 +175,43 @@ def draw_parks(scene: Scene) -> None:
     canvas.end()
 
 
-def avenue_lines() -> BaseGeometry:
-    """Reforma, Insurgentes, Tlalpan and México-Tacuba with their continuations, without namesakes elsewhere."""
-    lines: list[LineString] = []
+def avenue_lines() -> list[LineString]:
+    """Each avenue as a single line along its middle, however many lanes and side streets it has."""
+    streets: list[tuple[str, LineString]] = []
     for element in json.loads((MODERN / "avenues.json").read_text())["elements"]:
-        name, highway, points = element["tags"]["name"], element["tags"]["highway"], element["geometry"]
+        name, points = element["tags"]["name"], element["geometry"]
         middle = points[len(points) // 2]
         in_center = -99.152 < middle["lon"] < -99.139 and 19.434 < middle["lat"] < 19.440
         if name == "Avenida Hidalgo" and not in_center:
             continue
-        # Side lanes up to 300 m apart would make these two far wider than the other avenues
-        if name == "Avenida Insurgentes Norte" and middle["lat"] > 19.462 and highway != "motorway":
-            continue
-        if name.endswith("Reforma Norte") and highway == "tertiary":
-            continue
-        lines.append(LineString([TO_UTM.transform(p["lon"], p["lat"]) for p in points]))
-    return unary_union(lines)
+        streets.append((name, LineString([TO_UTM.transform(p["lon"], p["lat"]) for p in points])))
+    lines: list[LineString] = []
+    for avenue in AVENUES:
+        pavement = unary_union([line for name, line in streets if re.search(avenue.streets, name)]).buffer(70)
+        west_m, south_m, east_m, north_m = pavement.buffer(200).bounds
+        size = (int((north_m - south_m) / TRACE_CELL_M), int((east_m - west_m) / TRACE_CELL_M))
+        transform = from_origin(west_m, north_m, TRACE_CELL_M, TRACE_CELL_M)
+        depth = distance_transform_edt(rasterize([pavement], size, transform=transform))
+        # Cheapest along the middle of the pavement, and dear enough outside that only small gaps are crossed
+        cost = np.where(depth > 0, 1 + 6 / np.maximum(depth, 1), 60)
+        ends: list[tuple[int, int]] = []
+        for lon, lat in (avenue.start, avenue.end):
+            x_m, y_m = TO_UTM.transform(lon, lat)
+            ends.append((int((north_m - y_m) / TRACE_CELL_M), int((x_m - west_m) / TRACE_CELL_M)))
+        path = np.array(route_through_array(cost, *ends, geometric=True)[0], dtype=float)
+        path = gaussian_filter1d(path, 6, axis=0, mode="nearest")
+        xs, ys = west_m + (path[:, 1] + 0.5) * TRACE_CELL_M, north_m - (path[:, 0] + 0.5) * TRACE_CELL_M
+        lines.append(LineString(np.column_stack([xs, ys])).simplify(5))
+    return lines
 
 
 def draw_avenues(scene: Scene) -> None:
-    style = scene.theme["modern_city"]
-    half_m = style["avenue_mm"] * scene.k / scene.canvas.frame.mm_per_m / 2
-    # Close the gap between the two sides of each avenue so it reads as one line
-    area = avenue_lines().buffer(half_m + 60).buffer(-60).intersection(scene.bounds)
-    scene.canvas.shape(area, id="avenues", fill=style["avenue"])
+    canvas, style, k = scene.canvas, scene.theme["modern_city"], scene.k
+    dots: Attrs = {"stroke_dasharray": f"0 {style['avenue_gap_mm'] * k:.2f}"}
+    canvas.group("avenues")
+    for line in avenue_lines():
+        canvas.line(line.intersection(scene.bounds), style["avenue"], style["avenue_mm"] * k, **dots)
+    canvas.end()
 
 
 def draw_cdmx_border(scene: Scene) -> None:
@@ -209,9 +227,6 @@ def draw_waterworks(scene: Scene) -> None:
     canvas, style = scene.canvas, scene.theme["waterworks"]
     canvas.group("waterworks")
     canvas.line(shape(scene.layers["dike"]), style["dike"], style["dike_mm"] * scene.k, stroke_dasharray="2.4 1.6")
-    for route in ROUTES:
-        line = LineString([TO_UTM.transform(*p) for p in route.points])
-        canvas.line(line, style["causeway"], style["causeway_mm"] * scene.k)
     canvas.end()
 
 
@@ -342,4 +357,22 @@ def draw_modern_places(scene: Scene) -> None:
             canvas.text(
                 label_x, label_y + i * 4.6 * k, line, 4.7 * k, halo, text_anchor=place.anchor, fill=color, **font
             )
+    canvas.end()
+
+
+def draw_market(canvas: Canvas, theme: Theme, x: float, y: float, k: float) -> None:
+    half_mm = 1.7 * k
+    edge: Attrs = {"stroke": theme["towns"]["ring"], "stroke_width": round(0.7 * k, 2), "stroke_linejoin": "round"}
+    canvas.rect(x - half_mm, y - half_mm, half_mm * 2, half_mm * 2, fill=theme["modern_city"]["market"], **edge)
+
+
+def draw_markets(scene: Scene) -> None:
+    canvas, theme, k = scene.canvas, scene.theme, scene.k
+    font: Attrs = {"font_family": theme["labels"]["font"], "font_weight": 700, "font_style": "italic"}
+    canvas.group("markets")
+    for place in MARKETS:
+        x, y = canvas.lonlat(place.lon, place.lat)
+        draw_market(canvas, theme, x, y, k)
+        text: Attrs = font | {"text_anchor": place.anchor, "fill": theme["modern_city"]["border"]}
+        canvas.text(x + place.dx_mm * k, y + place.dy_mm * k, place.name, 5.6 * k, theme["towns"]["halo"], **text)
     canvas.end()

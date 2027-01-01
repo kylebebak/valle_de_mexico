@@ -13,8 +13,8 @@ import cityplan
 import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
-from layers import Scene, draw_built_dots
-from places import NAME_BY_GROUP, SECTION, TOWNS
+from layers import Scene, draw_built_dots, draw_market
+from places import MARKETS, NAME_BY_GROUP, SECTION, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
@@ -89,7 +89,7 @@ PX_BY_NUMBER: dict[int, tuple[float, float]] = {
 }
 BARRIOS: list[tuple[str, float, float, str]] = [
     ("MOYOTLAN", 2560, 4250, "barrio_tenochtitlan"),
-    ("ZOQUIPAN", 3850, 3990, "barrio_tenochtitlan"),
+    ("ZOQUIPAN", 3850, 3860, "barrio_tenochtitlan"),
     ("CUEPOPAN", 2450, 2850, "barrio_tenochtitlan"),
     ("ATZACUALCO", 3740, 2870, "barrio_tenochtitlan"),
     ("NONOALCO", 530, 1230, "barrio_tlatelolco"),
@@ -97,9 +97,16 @@ BARRIOS: list[tuple[str, float, float, str]] = [
 ]
 STREET_LABELS: list[tuple[str, float, float, float]] = [
     ("Paseo de la Reforma", -99.1455, 19.4403, -52),
-    ("Av. Insurgentes", -99.1578, 19.4405, -80),
+    ("Av. Insurgentes", -99.1570, 19.4445, -80),
     ("Eje Central", -99.1410, 19.4310, -81),
-    ("Pino Suárez", -99.1323, 19.4254, -81),
+]
+
+# The three main causeways: text, then millimeters from the inset's top left corner, then angle
+CAUSEWAY_LABELS: list[tuple[str, float, float, float]] = [
+    ("Calzada de Tlacopan", 32, 148, 8.3),
+    ("Calzada de Tepeyacac", 178, 34, -73),
+    ("Calzada de", 149, 208.9, -80),
+    ("Iztapalapan", 155.4, 210, -80),
 ]
 
 
@@ -153,10 +160,9 @@ def draw_plan(canvas: Canvas, theme: Theme) -> None:
         elif item.layer == "islas":
             canvas.shape(item.geometry, fill=style["island"], fill_opacity=0.55)
         elif item.layer == "calzadas":
+            # The lines without a fill are smaller causeways to Azcapotzalco and Tenayuca
             if item.fill:
                 canvas.shape(item.geometry, fill=works["causeway"])
-            else:
-                canvas.line(item.geometry, works["causeway"], 0.9)
         elif item.layer == "albarradon":
             canvas.line(item.geometry, works["dike"], 1.0)
         elif item.layer.startswith("CC MEX") and item.fill:
@@ -199,6 +205,15 @@ def draw_inset(scene: Scene) -> None:
         canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, angle_deg, **modern_text)
     for name, lon, lat in (("Alameda Central", -99.1440, 19.4357), ("Plaza de las Tres Culturas", -99.1368, 19.4494)):
         canvas.text(*canvas.lonlat(lon, lat), name, 5, halo, 0, **modern_text)
+
+    causeway_text: Attrs = {"font_family": water, "font_style": "italic", "font_weight": 700, "text_anchor": "middle"}
+    causeway_text["fill"] = theme["waterworks"]["causeway"]
+    for name, x_mm, y_mm, angle_deg in CAUSEWAY_LABELS:
+        canvas.text(left + x_mm, top + y_mm, name, DETAIL_MM, halo, angle_deg, **causeway_text)
+    merced = MARKETS[0]
+    x, y = canvas.lonlat(merced.lon, merced.lat)
+    draw_market(canvas, theme, x, y, 1)
+    canvas.text(x, y + 7, merced.name, 5, halo, 0, **modern_text)
 
     for name, x_px, y_px, color in BARRIOS:
         canvas.text(
@@ -434,13 +449,13 @@ def draw_title(scene: Scene) -> None:
     rows: list[tuple[str, Callable[[float], None]]] = [
         ("Parteaguas de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
         ("Límite de altepetl (Triple Alianza)", line_key(theme["groups"]["mexica"], theme["altepetl"]["line_mm"])),
-        ("Calzada", line_key(works["causeway"], works["causeway_mm"])),
         ("Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
         ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
         ("Zona construida hoy (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
         ("Límite de la Ciudad de México hoy", border_key),
-        ("Avenida de hoy", line_key(modern["avenue"], modern["avenue_mm"])),
+        ("Avenida de hoy", line_key(modern["avenue"], modern["avenue_mm"], f"0 {modern['avenue_gap_mm']}")),
         ("Parque de hoy", park_key),
+        ("Mercado de hoy", lambda y: draw_market(canvas, theme, x0 + 9, y, 1.3)),
         ("Lugar de hoy", place_key),
         ("Nombre de hoy", name_key),
     ]

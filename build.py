@@ -1,23 +1,18 @@
-"""Render the map to out/<frame>-<theme>.svg and .png. Run prepare.py once first.
+"""Render the map to out/<frame>-<theme>.svg. Run prepare.py once first.
 
-uv run build.py                        # whole basin, codex
-uv run build.py --theme paper          # any file in themes/
-uv run build.py --theme all            # every theme, plus out/themes.png to compare them
+uv run build.py                        # whole basin, every theme
+uv run build.py --theme paper          # just one, any file in themes/
 uv run build.py --frame lakes          # closer crop
 uv run build.py --final                # full-resolution relief, for printing
 """
 
 import argparse
-import io
 import json
 import tomllib
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
-from pathlib import Path
 
-import resvg_py
-from PIL import Image
 from shapely.geometry import box, shape
 
 import cityplan
@@ -63,6 +58,7 @@ SYMBOL_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
     ("avenues", layers.draw_avenue_labels),
     ("towns", layers.draw_towns),
     ("modern_places", layers.draw_modern_places),
+    ("markets", layers.draw_markets),
 ]
 PANELS: list[tuple[str, Callable[[Scene], None]]] = [
     ("inset", panels.draw_inset),
@@ -110,47 +106,29 @@ def draw(frame_name: str, theme: Theme, final: bool) -> Sheet:
     return sheet
 
 
-def build(theme_name: str, frame_name: str, final: bool, png_width_px: int) -> Path:
-    """Write one SVG and its PNG, and return the path of the PNG."""
+def build(theme_name: str, frame_name: str, final: bool) -> None:
     frame = FRAME_BY_NAME[frame_name]
     sheet = draw(frame_name, load_theme(theme_name), final)
     svg = sheet.svg(frame.width_mm, frame.height_mm)
     path = OUT / f"{frame_name}-{theme_name}.svg"
     path.write_text(svg)
-    png_path = path.with_suffix(".png")
-    png_path.write_bytes(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=png_width_px, dpi=96)))
     overlaps = "".join(f"\n  labels overlap: {a} / {b}" for a, b in sheet.overlapping_labels())
     print(f"wrote {path} ({len(svg) / 1e6:.1f} MB){overlaps}")
-    return png_path
-
-
-def contact_sheet(png_paths: list[Path], columns: int = 3, width_px: int = 1100) -> Path:
-    images = [Image.open(io.BytesIO(p.read_bytes())).convert("RGB") for p in png_paths]
-    small = [im.resize((width_px, round(im.height * width_px / im.width)), Image.Resampling.LANCZOS) for im in images]
-    height_px = max(im.height for im in small)
-    rows = -(-len(small) // columns)
-    sheet = Image.new("RGB", (columns * width_px, rows * height_px), "white")
-    for i, image in enumerate(small):
-        sheet.paste(image, (i % columns * width_px, i // columns * height_px))
-    path = OUT / "themes.png"
-    sheet.save(path)
-    return path
 
 
 def main() -> None:
     theme_names = sorted(p.stem for p in THEMES.glob("*.toml") if p.stem != "defaults")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--theme", default="codex", choices=[*theme_names, "all"], help="a file in themes/, or all")
+    parser.add_argument("--theme", default="all", choices=[*theme_names, "all"], help="a file in themes/, or all")
     parser.add_argument("--frame", default="basin", choices=FRAME_BY_NAME)
     parser.add_argument("--final", action="store_true", help="full-resolution relief")
-    parser.add_argument("--png-width", type=int, default=2400, help="in pixels")
     args = parser.parse_args()
 
     OUT.mkdir(exist_ok=True)
-    build_theme = partial(build, frame_name=args.frame, final=args.final, png_width_px=args.png_width)
+    build_theme = partial(build, frame_name=args.frame, final=args.final)
     if args.theme == "all":
         with ProcessPoolExecutor(max_workers=4) as pool:
-            print("wrote", contact_sheet(list(pool.map(build_theme, theme_names))))
+            list(pool.map(build_theme, theme_names))
     else:
         build_theme(args.theme)
 

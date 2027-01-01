@@ -15,16 +15,15 @@ You need [uv](https://docs.astral.sh/uv/). It installs Python 3.15 and the libra
 
 ```sh
 uv run prepare.py                  # once: downloads about 250 MB into data/
-uv run build.py                    # whole basin, codex -> out/basin-codex.svg and .png
-uv run build.py --theme dark       # another color scheme
-uv run build.py --theme all        # every scheme, plus out/themes.png to compare them
+uv run build.py                    # whole basin, every color scheme -> out/basin-<scheme>.svg
+uv run build.py --theme dark       # just one scheme
 uv run build.py --frame lakes      # closer crop, without the side panels
 uv run build.py --final            # full-resolution relief, for printing
 ```
 
 A build takes a few seconds, so try things. It lists any labels that overlap.
 
-To look around, open the SVG in a browser, or the PNG for the smoothest panning. Add `--png-width 8000` for a PNG you can zoom into (about half a minute).
+To look around, open the SVG in a browser.
 
 | To change | Edit |
 |---|---|
@@ -66,7 +65,8 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 - **Altepetl**: towns as dots colored by group. Only the three Triple Alliance partners (Tenochtitlan, Texcoco, Tlacopan) get borders, drawn across the lake. Azcapotzalco, the earlier Tepanec capital, gets a full-size circle too. Tepoztlan is outside the basin but on the sheet.
 - **Modern city**: stipple where land is built up; the Ciudad de México border, with a light edge so it stands apart from the older borders; Reforma, Insurgentes, Tlalpan and México-Tacuba; parks as green shapes (Chapultepec by section, Alameda, Parque México, Viveros, Bosque de Tlalpan, Desierto de los Leones); the airport outline; dots for the Zócalo, Villa Olímpica, Milpa Alta and the Desierto de los Leones ex convento.
 - **Legibility rule**: 1519 town names are upright, modern names are italic in their own color. Towns with a well-known and really different modern name have it in parentheses, such as Tlacopan (Tacuba).
-- **Tenochtitlan inset**, bottom right: the 1519 plan at its true position, under modern avenues and plazas.
+- **Avenues and markets**: avenues are dotted lines traced along the middle of the real streets. Four markets are marked: La Merced, Jamaica, La Nueva Viga and the Central de Abasto. Jamaica and La Merced were fed by the Canal de la Viga; the other two opened in the 1980s and 1990s.
+- **Tenochtitlan inset**, bottom right: the 1519 plan at its true position, under modern avenues and plazas. The three main causeways (Tlacopan, Tepeyacac, Iztapalapan) are shown only here, because on the main map they run under today's streets.
 - **Cross-section**, bottom left: Las Cruces at its highest point (Muñeco), Tenochtitlan, Iztaccíhuatl. Vertical exaggeration 4x. The lake surface is level with its shores.
 - **Before and after**, top right: the lake in 1519, the city in 2021, and the population of each.
 - Aqueducts are left out on purpose, as too much information.
@@ -80,7 +80,9 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 | City plan, Ahuítzotl dike | `moodboard/CD_MEXICO_EN_1519.svg`, recolored |
 | Town positions | OpenStreetMap lookups of ruins, churches and town centers; some entered by hand |
 | Town groups | [Santamarina on Cuauhtitlan](https://www.academia.edu/30507257/Carlos_Santamarina_2016_Cuauhtitlan_entre_dos_imperios_pdf), [Villa Cordova on Huitzilopochco](https://revistas.inah.gob.mx/index.php/arqueologia/article/download/5823/6669), [Secretaría de Cultura on Tepoztlan](https://sic.gob.mx/ficha.php?table=zona_arqueologica&table_id=182) |
-| Causeways | Modern streets from OpenStreetMap, following González Aparicio's reconstruction as cited in later studies |
+| Causeways | The source plan of the inset |
+| Northern and eastern towns | [Conclusions of a UNAM study on Zempoala, Epazoyuca and Tetliztaca](https://archivos.juridicas.unam.mx/www/bjv/libros/14/6707/9.pdf), [their 1580 maps](http://www.bdmx.mx/documento/mapas-relaciones-geograficas-cempoala-epazoyuca-tetliztaca), [UNAM thesis on Tepeapulco](https://ru.dgb.unam.mx/server/api/core/bitstreams/6a9ae375-03ec-40ff-8e9e-3f65410e6fdc/content), [Tecoaque](https://es.wikipedia.org/wiki/Tecoaque) |
+| Markets | Positions from OpenStreetMap |
 | Triple Alliance borders | `moodboard/Div_territorial_1519_cuenca_de_mexico.svg` |
 | Modern city | ESA WorldCover 2021 |
 | Population, 1519 | 1 to 1.5 million: Sanders and Gibson, from [McCaa's table](https://users.pop.umn.edu/%7Ermccaa/mxpoprev/table2.htm) |
@@ -94,7 +96,8 @@ Printing or sharing the map needs credit lines for these, which aren't on it yet
 What was checked in January 2027, mostly against articles and summaries found online, not the standard works (Gibson, Carrasco, González Aparicio):
 
 - **Town groups**: the eight groups follow Gibson's list, plus the Otomi north. Cuauhtitlan, Tultitlan and Tepotzotlan were Tepanec towns under Tlacopan, though Cuauhtitlan also had Chichimec roots and a pro-Mexica faction. Ecatepec had rulers of Mexica lineage. Culhuacan, Iztapalapan, Mexicaltzinco and Huitzilopochco were the four Culhua lordships. Tepoztlan was Xochimilca, like other towns in northeast Morelos.
-- **Causeways**: drawn along the streets that replaced them. Tenayuca is today's Calzada Vallejo, and Azcapotzalco is Flores Magón and Camarones. Exact routes and where the southern one forked are still debated.
+- **Causeways**: the inset shows the three main ones. The smaller ones to Azcapotzalco and Tenayuca in the source plan are left out. Exact routes, and where the southern one forked, are still debated.
+- **North and east**: Tepepulco (with Apan and Tlalanapan) belonged to Acolhuacan. Cempoala and Epazoyucan were altepetl that paid tribute to Tenochtitlan, and Epazoyucan to Texcoco as well, so marking them Acolhua is a simplification. Tizayucan and Temazcalapan are on the Acolhuacan page of the Matrícula de Tributos, which was only read in a search summary. Zultepec was an Acolhua town. Pachuca was settled before the conquest, but no source for an altepetl there turned up, so it is marked as a modern place.
 - **Positions**: the hand-entered Azcapotzalco, Iztapalapan, Mixcoac, Acolman, Tultitlan, Tlalmanalco and Pachuca are within 1 km of Wikipedia's coordinates. Cuauhtitlan wasn't checked.
 - **Populations**: see Sources. McCaa's comparison table gives 1 to 1.2 million (Sanders), 1.5 million (Gibson) and 1.3 to 2.7 million (Whitmore).
 
