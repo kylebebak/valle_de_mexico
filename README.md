@@ -17,8 +17,7 @@ You need [uv](https://docs.astral.sh/uv/). It installs Python 3.15 and the libra
 uv run prepare.py                  # once: downloads about 250 MB into data/
 uv run build.py                    # whole basin, every color scheme -> out/basin-<scheme>.svg
 uv run build.py --theme dark       # just one scheme
-uv run build.py --frame lakes      # closer crop, without the side panels
-uv run build.py --final            # full-resolution relief, for printing
+uv run build.py --high-res-mountains   # sharper mountain shading, for printing
 ```
 
 A build takes a few seconds, so try things. It lists any labels that overlap.

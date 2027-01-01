@@ -2,8 +2,7 @@
 
 uv run build.py                        # whole basin, every theme
 uv run build.py --theme paper          # just one, any file in themes/
-uv run build.py --frame lakes          # closer crop
-uv run build.py --final                # full-resolution relief, for printing
+uv run build.py --high-res-mountains   # sharper mountain shading, for printing
 """
 
 import argparse
@@ -26,10 +25,7 @@ from layers import Scene
 OUT = ROOT / "out"
 THEMES = ROOT / "themes"
 
-FRAME_BY_NAME: dict[str, Frame] = {
-    "basin": Frame(439_000, 2_095_000, 590_000, 2_238_000, 1000),
-    "lakes": Frame(462_000, 2_096_000, 552_000, 2_204_000, 800),
-}
+FRAME = Frame(439_000, 2_095_000, 590_000, 2_238_000, 1000)
 
 # Drawn in this order, so later layers cover earlier ones. Each name is a switch in the [layers] table of a theme.
 MAP_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
@@ -48,9 +44,6 @@ MAP_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
     ("lake_labels", layers.draw_lake_labels),
     ("range_labels", layers.draw_range_labels),
     ("altepetl", layers.draw_altepetl_labels),
-]
-# These need the whole basin in view, or the room around it
-BASIN_ONLY_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
     ("basin_label", layers.draw_basin_label),
 ]
 SYMBOL_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
@@ -76,41 +69,38 @@ def load_theme(name: str) -> Theme:
     return theme
 
 
-def draw(frame_name: str, theme: Theme, final: bool) -> Sheet:
-    frame, sheet = FRAME_BY_NAME[frame_name], Sheet()
+def draw(theme: Theme, high_res_mountains: bool) -> Sheet:
+    sheet = Sheet()
     data: Layers = json.loads((DATA / "layers.json").read_text())
     city, lakes = cityplan.city_land(), shape(data["lakes"])
     if theme["layers"]["city"]:
         # The plan gives the real outline of the island, so drop the source map's rough blob there
         lakes = lakes.union(city.convex_hull.buffer(150).intersection(lakes.convex_hull))
-    dem = relief.crop_dem(frame)
-    cell_m = CELL_M if final else CELL_M * 2
+    dem = relief.crop_dem(FRAME)
+    cell_m = CELL_M if high_res_mountains else CELL_M * 2
     scene = Scene(
-        canvas=Canvas(frame, sheet),
+        canvas=Canvas(FRAME, sheet),
         theme=theme,
         layers=data,
-        bounds=box(*frame[:4]),
+        bounds=box(*FRAME[:4]),
         basin=shape(data["basin"]),
         lakes=lakes,
         city=city,
         dem=dem,
-        dem_soft=relief.soften_plains(dem if final else relief.halve(dem), cell_m),
+        dem_soft=relief.soften_plains(dem if high_res_mountains else relief.halve(dem), cell_m),
         soft_cell_m=cell_m,
-        k=frame.mm_per_m / 0.0066,
+        k=FRAME.mm_per_m / 0.0066,
     )
-    whole_basin = frame_name == "basin"
-    order = MAP_LAYERS + BASIN_ONLY_LAYERS * whole_basin + SYMBOL_LAYERS + PANELS * whole_basin
-    for name, draw_layer in order:
+    for name, draw_layer in MAP_LAYERS + SYMBOL_LAYERS + PANELS:
         if theme["layers"][name]:
             draw_layer(scene)
     return sheet
 
 
-def build(theme_name: str, frame_name: str, final: bool) -> None:
-    frame = FRAME_BY_NAME[frame_name]
-    sheet = draw(frame_name, load_theme(theme_name), final)
-    svg = sheet.svg(frame.width_mm, frame.height_mm)
-    path = OUT / f"{frame_name}-{theme_name}.svg"
+def build(theme_name: str, high_res_mountains: bool) -> None:
+    sheet = draw(load_theme(theme_name), high_res_mountains)
+    svg = sheet.svg(FRAME.width_mm, FRAME.height_mm)
+    path = OUT / f"basin-{theme_name}.svg"
     path.write_text(svg)
     overlaps = "".join(f"\n  labels overlap: {a} / {b}" for a, b in sheet.overlapping_labels())
     print(f"wrote {path} ({len(svg) / 1e6:.1f} MB){overlaps}")
@@ -120,12 +110,11 @@ def main() -> None:
     theme_names = sorted(p.stem for p in THEMES.glob("*.toml") if p.stem != "defaults")
     parser = argparse.ArgumentParser()
     parser.add_argument("--theme", default="all", choices=[*theme_names, "all"], help="a file in themes/, or all")
-    parser.add_argument("--frame", default="basin", choices=FRAME_BY_NAME)
-    parser.add_argument("--final", action="store_true", help="full-resolution relief")
+    parser.add_argument("--high-res-mountains", action="store_true", help="sharper shading, for printing")
     args = parser.parse_args()
 
     OUT.mkdir(exist_ok=True)
-    build_theme = partial(build, frame_name=args.frame, final=args.final)
+    build_theme = partial(build, high_res_mountains=args.high_res_mountains)
     if args.theme == "all":
         with ProcessPoolExecutor(max_workers=4) as pool:
             list(pool.map(build_theme, theme_names))
