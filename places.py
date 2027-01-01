@@ -147,7 +147,6 @@ NAME_BY_GROUP: dict[str, str] = {
     "cuitlahuaca": "Cuitlahuaca y Mixquica",
     "chalca": "Chalca",
     "norte": "Norte, otomí y mixto",
-    "tlahuica": "Tlahuica (fuera de la cuenca)",
 }
 
 TOWNS: list[Town] = [
@@ -189,22 +188,81 @@ TOWNS: list[Town] = [
     Town("Tenanco", -98.8784, 19.1493, "chalca", 3, "W"),
     Town("Xaltocan", -99.0503, 19.7200, "norte", 2, "E"),
     Town("Tzompanco", -99.1007, 19.7973, "norte", 3, "E", modern="Zumpango"),
-    Town("Tepoztlan", -99.0998, 18.9861, "tlahuica", 2, "E"),
+    Town("Tepoztlan", -99.0998, 18.9861, "xochimilca", 2, "E"),
     Town("Pachuca", -98.7400, 20.1270, "norte", 3, "W"),
 ]
 
+# Traced from the streets that replaced them: Misterios, Tacuba and San Cosme, Vallejo, Flores Magón and Camarones,
+# Tlalpan and Ermita-Iztapalapa.
 ROUTES: list[Route] = [
-    Route("Calzada de Tepeyacac", [(-99.1355, 19.4560), (-99.1290, 19.4660), (-99.1179, 19.4849)]),
+    Route(
+        "Calzada de Tepeyacac",
+        [
+            (-99.1377, 19.4513),
+            (-99.131, 19.4531),
+            (-99.1264, 19.4647),
+            (-99.1243, 19.4704),
+            (-99.119, 19.4842),
+            (-99.1179, 19.4849),
+        ],
+    ),
     Route(
         "Calzada de Tlacopan",
-        [(-99.1330, 19.4355), (-99.1510, 19.4378), (-99.1680, 19.4450), (-99.1907, 19.4554)],
+        [
+            (-99.133, 19.435),
+            (-99.1365, 19.4355),
+            (-99.1505, 19.4382),
+            (-99.1555, 19.4397),
+            (-99.1611, 19.442),
+            (-99.1655, 19.4435),
+            (-99.1711, 19.4482),
+            (-99.1773, 19.4541),
+            (-99.1829, 19.458),
+            (-99.1882, 19.4594),
+            (-99.1907, 19.4554),
+        ],
     ),
-    Route("Calzada de Tenayuca", [(-99.1390, 19.4530), (-99.1680, 19.5322)]),
+    Route(
+        "Calzada de Tenayuca",
+        [
+            (-99.1377, 19.4513),
+            (-99.138, 19.4563),
+            (-99.1434, 19.4665),
+            (-99.1503, 19.4852),
+            (-99.1589, 19.508),
+            (-99.1648, 19.5216),
+            (-99.168, 19.5322),
+        ],
+    ),
+    Route(
+        "Calzada de Azcapotzalco",
+        [
+            (-99.1377, 19.4513),
+            (-99.1458, 19.4524),
+            (-99.1525, 19.4541),
+            (-99.1639, 19.4558),
+            (-99.1683, 19.4567),
+            (-99.1711, 19.4621),
+            (-99.1762, 19.4684),
+            (-99.1819, 19.4742),
+            (-99.1847, 19.4777),
+            (-99.185, 19.484),
+        ],
+    ),
     Route(
         "Calzada de Iztapalapan",
-        [(-99.1330, 19.4320), (-99.1380, 19.3960), (-99.1410, 19.3700), (-99.1227, 19.3577), (-99.0930, 19.3583)],
+        [
+            (-99.133, 19.432),
+            (-99.138, 19.396),
+            (-99.141, 19.37),
+            (-99.1428, 19.3595),
+            (-99.1336, 19.3589),
+            (-99.1227, 19.3577),
+            (-99.1005, 19.3562),
+            (-99.093, 19.3583),
+        ],
     ),
-    Route("Ramal de Coyoacan", [(-99.1410, 19.3700), (-99.1488, 19.3550), (-99.1636, 19.3492)]),
+    Route("Ramal de Coyoacan", [(-99.1428, 19.3595), (-99.1488, 19.355), (-99.1636, 19.3492)]),
 ]
 
 # The cross-section: over Muñeco (highest point of Las Cruces), Tenochtitlan, Iztaccíhuatl and a little beyond
