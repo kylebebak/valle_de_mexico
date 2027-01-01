@@ -1,16 +1,19 @@
 # Look of the map. Copy this file, change anything, then: uv run build.py --theme <name>
 
 [relief]
-ramp = [[0.0, "#8d7a62"], [0.35, "#cdbb9c"], [0.6, "#ebe0c9"], [0.82, "#f7f0e0"], [1.0, "#ffffff"]]
-outside = "#f4efe4"
-outside_fade = 0.72       # 0 = no fade, 1 = solid
-elevation_light = 0.10
-plains_shade = -0.06      # darken flat ground (negative = lighten)
-high_peaks_show = 0.75    # how much ground above 3,500 m escapes the outside fade
-exaggeration = 2.6        # vertical exaggeration of the shading
+# Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
+tint = [[2200, "#efe4cb"], [2500, "#e8d8b6"], [3000, "#d3b98d"], [3700, "#b8986c"], [4300, "#d9c8ab"], [4900, "#ffffff"]]
+shadow = "#3d2a1c"
+shadow_strength = 0.95     # raise for more dramatic mountains
+highlight = "#fffaf0"
+highlight_strength = 0.6
+exaggeration = 3.4        # vertical exaggeration of the shading
+outside = "#f3ecdd"       # land outside the basin fades toward this
+outside_fade = 0.74       # 0 = no fade, 1 = solid
+high_peaks_show = 0.9     # how much ground above 3,500 m escapes the outside fade
 
 [lakes]
-fill = "#8cc9dc"
+fill = "#86c5d8"
 shore = "#1f5f78"
 shore_mm = 0.35
 ripple = "#2f86a5"

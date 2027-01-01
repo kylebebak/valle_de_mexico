@@ -36,6 +36,7 @@ DATA, OUT = ROOT / "data", ROOT / "out"
 TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32614", always_xy=True)
 # Must match prepare.py
 DEM_WEST_M, DEM_NORTH_M, CELL_M = 430_000, 2_250_000, 30
+LIGHT_ALTITUDE_DEG = 42
 
 
 class Frame(NamedTuple):
@@ -110,6 +111,22 @@ LAKE_LABELS: list[Label] = [
 ]
 
 
+class Panel(NamedTuple):
+    """Space reserved on the basin frame, in mm from the top left."""
+
+    name: str
+    x_mm: float
+    y_mm: float
+    width_mm: float
+    height_mm: float
+
+
+PANELS: list[Panel] = [
+    Panel("Tenochtitlan inset", 738, 612, 242, 261),
+    Panel("Title and legend", 20, 20, 340, 190),
+]
+
+
 class Canvas:
     def __init__(self, frame: Frame) -> None:
         self.frame = frame
@@ -178,21 +195,41 @@ def shade(dem: NDArray[np.float32], cell_m: float, exaggeration: float) -> NDArr
         gx, gy = gx * exaggeration, gy * exaggeration
         norm = np.sqrt(1 + gx**2 + gy**2)
         for azimuth_deg, share in ((315, 0.65), (270, 0.2), (0, 0.15)):
-            azimuth, altitude = np.radians(azimuth_deg), np.radians(42)
+            azimuth, altitude = np.radians(azimuth_deg), np.radians(LIGHT_ALTITUDE_DEG)
             light_x, light_y = np.sin(azimuth) * np.cos(altitude), np.cos(azimuth) * np.cos(altitude)
             lit = (-gx * light_x + gy * light_y + np.sin(altitude)) / norm
             total += weight * share * np.clip(lit, 0, 1)
     return total
 
 
-def relief_image(dem: NDArray[np.float32], cell_m: float, basin: BaseGeometry, frame: Frame, style: dict[str, Any]) -> str:
+def ramp_relief(dem: NDArray[np.float32], cell_m: float, style: dict[str, Any]) -> NDArray[np.float64]:
+    """One ramp from shadow to light, brightened with elevation."""
     light = shade(dem, cell_m, style["exaggeration"]) * 0.72
     light += style["elevation_light"] * np.clip((dem - 2240) / 2600, 0, 1) ** 0.8
     gy, gx = np.gradient(ndimage.gaussian_filter(dem, 180 / cell_m), cell_m)
     light -= style["plains_shade"] * (1 - np.clip(np.hypot(gx, gy) / 0.12, 0, 1))
     stops = [s for s, _ in style["ramp"]]
     colors = np.array([ImageColor.getrgb(c) for _, c in style["ramp"]], float)
-    rgb = np.stack([np.interp(light, stops, colors[:, i]) for i in range(3)], axis=-1)
+    return np.stack([np.interp(light, stops, colors[:, i]) for i in range(3)], axis=-1)
+
+
+def tinted_relief(dem: NDArray[np.float32], cell_m: float, style: dict[str, Any]) -> NDArray[np.float64]:
+    """Color by elevation, then push slopes toward a shadow or highlight color. Flat ground keeps its tint."""
+    levels_m = [level_m for level_m, _ in style["tint"]]
+    colors = np.array([ImageColor.getrgb(c) for _, c in style["tint"]], float)
+    rgb = np.stack([np.interp(dem, levels_m, colors[:, i]) for i in range(3)], axis=-1)
+    flat = np.sin(np.radians(LIGHT_ALTITUDE_DEG))
+    light = shade(dem, cell_m, style["exaggeration"])
+    shadow = np.clip((flat - light) / flat, 0, 1) ** 0.85 * style["shadow_strength"]
+    highlight = np.clip((light - flat) / (1 - flat), 0, 1) * style["highlight_strength"]
+    for amount, color in ((shadow, style["shadow"]), (highlight, style["highlight"])):
+        amount = np.clip(amount, 0, 1)[..., None]
+        rgb = rgb * (1 - amount) + np.array(ImageColor.getrgb(color)) * amount
+    return rgb
+
+
+def relief_image(dem: NDArray[np.float32], cell_m: float, basin: BaseGeometry, frame: Frame, style: dict[str, Any]) -> str:
+    rgb = tinted_relief(dem, cell_m, style) if "tint" in style else ramp_relief(dem, cell_m, style)
 
     grid = from_origin(frame.west_m, frame.north_m, cell_m, cell_m)
     inside = rasterize([basin], dem.shape, transform=grid).astype(np.float32)
@@ -228,7 +265,7 @@ def find_summit(peak: Peak, dem: NDArray[np.float32], cell_m: float, frame: Fram
     return frame.west_m + (left + c + 0.5) * cell_m, frame.north_m - (top + r + 0.5) * cell_m, int(window.max())
 
 
-def draw(frame: Frame, theme: dict[str, Any], final: bool) -> str:
+def draw(frame: Frame, theme: dict[str, Any], final: bool, panels: bool) -> str:
     layers = json.loads((DATA / "layers.json").read_text())
     bounds = box(*frame[:4])
     lakes, basin = shape(layers["lakes"]).intersection(bounds), shape(layers["basin"])
@@ -302,6 +339,18 @@ def draw(frame: Frame, theme: dict[str, Any], final: bool) -> str:
         )
     canvas.end()
 
+    if panels:
+        canvas.group("panel-placeholders")
+        for panel in PANELS:
+            canvas.parts.append(
+                f'<rect x="{panel.x_mm}" y="{panel.y_mm}" width="{panel.width_mm}" height="{panel.height_mm}" fill="{style["halo"]}" '
+                f'fill-opacity="0.6" stroke="{style["text"]}" stroke-width="0.5" stroke-dasharray="3 2"/>'
+                f'<text x="{panel.x_mm + panel.width_mm / 2}" y="{panel.y_mm + panel.height_mm / 2}" text-anchor="middle" '
+                f'font-family="{label["font"]}" font-size="11" fill="{style["text"]}">{escape(panel.name)}'
+                f'<tspan x="{panel.x_mm + panel.width_mm / 2}" dy="11" font-size="7">{panel.width_mm} × {panel.height_mm} mm</tspan></text>'
+            )
+        canvas.end()
+
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="{frame.width_mm}mm" height="{frame.height_mm:.2f}mm" viewBox="0 0 {frame.width_mm} {frame.height_mm:.2f}">'
@@ -315,11 +364,12 @@ def main() -> None:
     parser.add_argument("--theme", default="dark", help="name of a file in themes/")
     parser.add_argument("--frame", default="basin", choices=FRAMES)
     parser.add_argument("--final", action="store_true", help="full-resolution relief")
+    parser.add_argument("--panels", action="store_true", help="mark the space reserved for inset and legend")
     parser.add_argument("--png-width", type=int, default=2400)
     args = parser.parse_args()
 
     theme = tomllib.loads((ROOT / "themes" / f"{args.theme}.toml").read_text())
-    svg = draw(FRAMES[args.frame], theme, args.final)
+    svg = draw(FRAMES[args.frame], theme, args.final, args.panels and args.frame == "basin")
     OUT.mkdir(exist_ok=True)
     path = OUT / f"{args.frame}-{args.theme}.svg"
     path.write_text(svg)

@@ -10,8 +10,8 @@ and the ghost of the modern city on top.
   and print size are parameters.
 - Everything is vector except the shaded relief, which is a high-resolution image embedded under the vector layers.
 - Maps in `pics/` are traced in as layers after being fitted to real coordinates.
-- The whole basin is nearly square, so the plan is a portrait sheet about 1 m wide: basin on top, Tenochtitlan inset
-  and legend below. Spanish labels, Nahuatl place names.
+- The map shows the whole basin on a nearly square sheet, 1000 x 947 mm. The Tenochtitlan inset goes bottom right, where
+  there is the most room, and the title and legend top left. The top right and bottom left corners are free. Spanish labels, Nahuatl place names.
 
 ## Usage
 
@@ -19,6 +19,7 @@ and the ghost of the modern city on top.
     uv run build.py                    # whole basin, dark -> out/basin-dark.svg and .png
     uv run build.py --theme paper      # any file in themes/
     uv run build.py --frame lakes      # closer portrait crop
+    uv run build.py --panels           # mark the space reserved for inset and legend
     uv run build.py --final            # full-resolution relief, for printing
 
 Colors, line widths, contours and minor peaks are set in `themes/*.toml`. Copy one to try a new look.
@@ -26,8 +27,9 @@ Labels, peaks and frames are lists at the top of `build.py`.
 
 ## Design
 
-- **Color**: after `pics/percolation_bw.png`. Charcoal relief, cyan lakes, bright color only where it means something.
-- **Endorheic basin**: terrain inside the watershed is lit, everything outside is dimmed. The divide is computed from
+- **Color**: light and legible, with dark, dramatic mountain shadows. Candidates: `paper` (cream and umber), `atlas`
+  (greens), `codex` (ochre, turquoise and dark red). `dark` is the original charcoal look.
+- **Endorheic basin**: terrain inside the watershed is lit, everything outside is faded. The divide is computed from
   elevation data, with the artificial drainage cuts (Nochistongo, Tequixquiac) plugged. Result: 9,577 km², and the plugs change it by
   less than 0.1%.
 - **Mountains**: the big ones labeled with elevations, minor ones small.

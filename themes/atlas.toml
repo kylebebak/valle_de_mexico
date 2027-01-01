@@ -1,0 +1,49 @@
+# Look of the map. Copy this file, change anything, then: uv run build.py --theme <name>
+
+[relief]
+# Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
+tint = [[2200, "#dfe3c0"], [2450, "#d3d7a6"], [2750, "#b3bb84"], [3200, "#7f9468"], [3800, "#a08a62"], [4300, "#d8cbb2"], [4900, "#ffffff"]]
+shadow = "#22302c"
+shadow_strength = 0.95     # raise for more dramatic mountains
+highlight = "#fffbe8"
+highlight_strength = 0.5
+exaggeration = 3.4        # vertical exaggeration of the shading
+outside = "#efeee4"       # land outside the basin fades toward this
+outside_fade = 0.74       # 0 = no fade, 1 = solid
+high_peaks_show = 0.9     # how much ground above 3,500 m escapes the outside fade
+
+[lakes]
+fill = "#7fc4d6"
+shore = "#1c5b70"
+shore_mm = 0.35
+ripple = "#2b819c"
+ripple_mm = 0.28
+ripple_count = 7
+ripple_step_m = 260
+
+[divide]
+color = "#c23b22"
+width_mm = 0.9
+glow_mm = 4.0
+glow_opacity = 0.16
+
+[contours]
+show = true
+step_m = 250
+color = "#4c5a3a"
+width_mm = 0.12
+opacity = 0.22
+
+[peaks]
+fill = "#c23b22"
+minor_fill = "#5a4632"
+text = "#2a2018"
+halo = "#f7f0e0"
+show_minor = true
+
+[labels]
+font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
+water_font = "Baskerville, Georgia, serif"
+water = "#06364b"
+range = "#33402f"
+range_opacity = 0.85
