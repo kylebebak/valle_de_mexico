@@ -1,0 +1,6 @@
+#!/bin/bash -e
+# Run from root of repo: `cd .git/hooks && ln -s -f ../../pre-push`
+
+uv run ruff check
+uv run ruff format --check
+uv run ty check

@@ -9,7 +9,7 @@ divide = true
 lakes = true
 modern_city = true
 cdmx_border = true
-waterworks = true         # causeways, dike, aqueduct
+waterworks = true         # causeways and dike
 city = true               # the real outline of Tenochtitlan on the main map
 lake_labels = true
 range_labels = true
@@ -22,6 +22,41 @@ inset = true
 section = true
 before_after = true
 legend = true
+
+[relief]
+shadow_strength = 0.92    # raise for more dramatic mountains
+highlight_strength = 0.5
+exaggeration = 3.4        # vertical exaggeration of the shading
+outside_fade = 0.76       # how far land outside the basin fades: 0 = not at all, 1 = solid
+high_peaks_show = 0.9     # how much ground above 3,500 m escapes that fade
+
+[lakes]
+shore_mm = 0.35
+ripple_mm = 0.28          # lines echoing the shore
+ripple_count = 7
+ripple_step_m = 260
+
+[divide]
+width_mm = 0.9
+glow_mm = 4.0
+glow_opacity = 0.16
+
+[contours]
+step_m = 250
+width_mm = 0.12
+opacity = 0.22
+
+[peaks]
+minor_fill = "#5a4632"
+text = "#2a2018"
+halo = "#f7f0e0"
+show_minor = true
+
+[labels]
+font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
+water_font = "Baskerville, Georgia, serif"
+water = "#06364b"
+range_opacity = 0.85
 
 [rivers]
 color = "#1f7f86"
@@ -42,6 +77,7 @@ xochimilca = "#7a4fb5"
 cuitlahuaca = "#0b7fab"
 chalca = "#8a5a00"
 norte = "#77706a"
+tlahuica = "#c2571a"
 
 [towns]
 text = "#22120e"
@@ -67,8 +103,6 @@ causeway = "#5b2416"
 causeway_mm = 0.7
 dike = "#2a1410"
 dike_mm = 1.1
-aqueduct = "#f7fbff"
-aqueduct_mm = 0.45
 city = "#f6e3b8"
 city_edge = "#5b2416"
 
@@ -81,7 +115,7 @@ compound_edge = "#5b2416"
 temple = "#b3232a"
 stone = "#8f8377"
 market = "#f7ead0"
-modern = "#4a1735"
+modern = "#4b5566"
 barrio_tenochtitlan = "#8f1746"
 barrio_tlatelolco = "#2f3f9e"
 
@@ -91,3 +125,5 @@ background_opacity = 0.9
 border = "#5b2416"
 text = "#2b1512"
 muted = "#6f5446"
+sheet_text = "#2b1512"     # title and legend, which sit straight on the map
+section_land = "#c0713f"

@@ -1,0 +1,58 @@
+# After the old map in moodboard/: sepia hills on cream, lilac-gray water.
+
+[relief]
+# Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
+tint = [
+  [2200, "#f8efda"],
+  [2500, "#f5e6c6"],
+  [3000, "#e6c692"],
+  [3700, "#bd8654"],
+  [4300, "#cdb5a0"],
+  [4900, "#ffffff"],
+]
+shadow = "#4a2412"
+shadow_strength = 1.0
+highlight = "#fffdf3"
+outside = "#faf3e3"       # land outside the basin fades toward this
+outside_fade = 0.7
+
+[lakes]
+fill = "#c2bccd"
+shore = "#544a68"
+ripple = "#7d7394"
+ripple_count = 10
+ripple_step_m = 170
+
+[divide]
+color = "#8a3b1e"
+
+[contours]
+color = "#7a4a26"
+
+[rivers]
+color = "#6a6280"
+opacity = 0.9
+
+[peaks]
+fill = "#8a3b1e"
+
+[labels]
+basin_halo = "#f3e0b8"
+water = "#2f2745"
+range = "#5a3018"
+
+[modern_city]
+color = "#6b4a5a"
+opacity = 0.55
+park = "#8f9a4a"
+avenue = "#6b6470"
+
+[inset]
+land = "#f3e2bd"
+land_tlatelolco = "#e3c795"
+modern = "#6b6470"
+
+[panels]
+background = "#fcf6e8"
+border = "#6b3a1c"
+section_land = "#c59a68"

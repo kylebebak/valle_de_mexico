@@ -1,7 +1,8 @@
-# Look of the map. Copy this file, change anything, then: uv run build.py --theme <name>
+# Night: black terrain, a deep blue lake, and the modern city as lights.
 
 [relief]
-ramp = [[0.0, "#0b0c0d"], [0.35, "#2b2d2f"], [0.6, "#55585a"], [0.82, "#a3a5a4"], [1.0, "#f4f3ee"]]
+# One ramp from shadow to light, instead of a tint by elevation
+ramp = [[0.0, "#0b0c0d"], [0.35, "#26292c"], [0.6, "#4d5154"], [0.82, "#9fa2a2"], [1.0, "#f4f3ee"]]
 outside = "#0a0b0c"       # land outside the basin fades toward this
 outside_fade = 0.72       # 0 = no fade, 1 = solid
 elevation_light = 0.46    # how much brighter high ground gets
@@ -10,38 +11,78 @@ high_peaks_show = 0.75    # how much ground above 3,500 m escapes the outside fa
 exaggeration = 2.6        # vertical exaggeration of the shading
 
 [lakes]
-fill = "#4fb3d9"
-shore = "#c9efff"
-shore_mm = 0.35
-ripple = "#0f5f85"        # lines echoing the shore
-ripple_mm = 0.28
-ripple_count = 7
-ripple_step_m = 260
+fill = "#17506f"
+shore = "#8fdcf5"
+ripple = "#5fb4d6"
 
 [divide]
 color = "#f2c230"
-width_mm = 0.9
-glow_mm = 4.0
-glow_opacity = 0.16
 
 [contours]
-show = true
-step_m = 250
 color = "#ffffff"
-width_mm = 0.12
-opacity = 0.22
+
+[rivers]
+color = "#4aa3c4"
 
 [peaks]
 fill = "#f2c230"
 minor_fill = "#d9d6cc"
 text = "#ffffff"
 halo = "#0b0c0d"
-show_minor = true
 
 [labels]
-basin_halo = "#2b2d2f"      # clears rivers from behind the basin label
-font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
-water_font = "Baskerville, Georgia, serif"
-water = "#06364b"
+basin_halo = "#1c1e20"
+water = "#d3f2ff"
 range = "#e9e4d6"
-range_opacity = 0.85
+
+[towns]
+text = "#fff8e6"
+halo = "#0d0e10"
+ring = "#0d0e10"
+
+[groups]
+mexica = "#ff5c93"
+tepaneca = "#7f9bff"
+acolhua = "#4fd18b"
+culhua = "#f1ede2"
+xochimilca = "#b794f6"
+cuitlahuaca = "#3fc1f0"
+chalca = "#f0a83c"
+norte = "#a8a29a"
+tlahuica = "#ff8a4c"
+
+[modern_city]
+color = "#ffb454"
+opacity = 0.6
+border = "#ffd9a0"
+casing = "#0d0e10"
+avenue = "#e0a458"
+park = "#5fae4a"
+
+[waterworks]
+causeway = "#f0d3a8"
+dike = "#f7ecd2"
+city = "#3d3424"
+city_edge = "#f0d3a8"
+
+[inset]
+land = "#3f3626"
+land_tlatelolco = "#54462c"
+island = "#6b5834"
+compound = "#15140f"
+compound_edge = "#d8b98a"
+temple = "#ff5c5c"
+stone = "#8f8a80"
+market = "#2a261d"
+modern = "#ffb454"
+barrio_tenochtitlan = "#ff8fb3"
+barrio_tlatelolco = "#a9b9ff"
+
+[panels]
+background = "#15171a"
+background_opacity = 0.93
+border = "#8a8270"
+text = "#f4efe2"
+muted = "#b5ae9f"
+sheet_text = "#f7f1e1"
+section_land = "#6b655a"

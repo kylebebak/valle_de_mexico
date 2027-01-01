@@ -1,0 +1,36 @@
+[project]
+name = "valle-de-mexico-map"
+version = "1"
+description = "A large printable map of the Valley of Mexico, around 1519 and now"
+readme = "README.md"
+requires-python = "==3.15.*"
+dependencies = [
+    "numpy",
+    "pillow",
+    "pyproj",
+    "rasterio",
+    "resvg-py",
+    "scikit-image",
+    "scipy",
+    "shapely",
+    "svgelements",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "ty",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W", "RUF013", "RUF100"]
+
+[tool.ty.analysis]
+# It re-exports everything in a way ty can't follow
+replace-imports-with-any = ["svgelements"]

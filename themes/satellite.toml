@@ -1,0 +1,80 @@
+# After the Uureg Nuur photo in moodboard/: pale desert, olive mountains, an ink-blue lake with a green edge.
+
+[relief]
+# Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
+tint = [
+  [2200, "#d8cdbd"],
+  [2450, "#c6bba6"],
+  [2800, "#98996f"],
+  [3300, "#59693f"],
+  [3900, "#5e5a45"],
+  [4400, "#bdb7ab"],
+  [4900, "#ffffff"],
+]
+shadow = "#12180f"
+shadow_strength = 0.9
+highlight = "#f3ecdd"
+outside = "#ebe6dc"       # land outside the basin fades toward this
+outside_fade = 0.72
+
+[lakes]
+fill = "#123f63"
+shore = "#5c9a3a"
+shore_mm = 0.8
+ripple = "#3f83b0"
+
+[divide]
+color = "#d8491f"
+
+[contours]
+color = "#3b4630"
+
+[rivers]
+color = "#22638c"
+
+[peaks]
+fill = "#d8491f"
+minor_fill = "#3b4630"
+text = "#1b2016"
+halo = "#f4f0e6"
+
+[labels]
+basin_halo = "#c0b89f"
+water = "#d6ecfb"
+range = "#2f3a26"
+
+[towns]
+text = "#171b14"
+halo = "#f8f4ea"
+
+[groups]
+tepaneca = "#3b55c9"
+
+[modern_city]
+color = "#d8643a"
+opacity = 0.75
+border = "#7c2310"
+casing = "#fdf6e8"
+avenue = "#77808c"
+park = "#5aa02c"
+
+[waterworks]
+causeway = "#c98a3c"
+dike = "#e0b04a"
+city = "#e6d6b4"
+city_edge = "#f4e6c6"
+
+[inset]
+land = "#dccdb0"
+land_tlatelolco = "#bcae84"
+island = "#8d8a5c"
+modern = "#8a4a30"
+compound_edge = "#4a3a22"
+
+[panels]
+background = "#f6f1e6"
+border = "#3b4630"
+text = "#1b2016"
+muted = "#5f6450"
+sheet_text = "#1b2016"
+section_land = "#7d8458"

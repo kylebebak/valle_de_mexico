@@ -1,20 +1,32 @@
 """Draws map geometry and text into SVG, in millimeters."""
 
-from typing import NamedTuple
+from typing import Any, NamedTuple
 from xml.sax.saxutils import escape
 
 import numpy as np
-from pyproj import Transformer
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
+from geo import TO_UTM
 from places import Label
 
-TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32614", always_xy=True)
+Theme = dict[str, Any]  # a parsed theme file: see themes/defaults.toml
+Attrs = dict[str, Any]  # SVG attributes, as text or numbers
+
+
+class Box(NamedTuple):
+    """Position on the sheet, in mm."""
+
+    left: float
+    top: float
+    width: float
+    height: float
 
 
 class Frame(NamedTuple):
+    """A piece of the real world, and how wide to draw it."""
+
     west_m: float
     south_m: float
     east_m: float
@@ -30,28 +42,50 @@ class Frame(NamedTuple):
         return (self.north_m - self.south_m) * self.mm_per_m
 
 
-def attributes(attrs: dict[str, str | float]) -> str:
+class Placed(NamedTuple):
+    text: str
+    outline: Polygon
+
+
+class Sheet:
+    """The SVG being written, plus the outline of every label so that overlaps can be reported."""
+
+    def __init__(self) -> None:
+        self.parts: list[str] = []
+        self.placed: list[Placed] = []
+
+    def overlapping_labels(self) -> list[tuple[str, str]]:
+        return [
+            (a.text, b.text)
+            for i, a in enumerate(self.placed)
+            for b in self.placed[i + 1 :]
+            if a.outline.intersection(b.outline).area > 0.04 * min(a.outline.area, b.outline.area)
+        ]
+
+    def svg(self, width_mm: float, height_mm: float) -> str:
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{width_mm}mm" height="{height_mm:.2f}mm" viewBox="0 0 {width_mm} {height_mm:.2f}">'
+            + "\n".join(self.parts)
+            + "</svg>"
+        )
+
+
+def attributes(attrs: Attrs) -> str:
     return " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items())
 
 
-class Placed(NamedTuple):
-    text: str
-    shape: Polygon
-
-
-PLACED: list[Placed] = []  # every label drawn, for the overlap check
-
-
-def overlapping_labels() -> list[tuple[str, str]]:
-    return [(a.text, b.text) for i, a in enumerate(PLACED) for b in PLACED[i + 1 :] if a.shape.intersection(b.shape).area > 0.04 * min(a.shape.area, b.shape.area)]
+def text_width_mm(text: str, size_mm: float) -> float:
+    """Estimate, good enough for finding overlaps."""
+    return size_mm * sum(0.36 if c in " .,iIlíjtf1°()" else 0.72 if c.isupper() or c in "mw" else 0.56 for c in text)
 
 
 class Canvas:
     """A frame placed on the sheet with its top left corner at (left_mm, top_mm)."""
 
-    def __init__(self, frame: Frame, parts: list[str], left_mm: float = 0, top_mm: float = 0) -> None:
+    def __init__(self, frame: Frame, sheet: Sheet, left_mm: float = 0, top_mm: float = 0) -> None:
         self.frame = frame
-        self.parts = parts
+        self.sheet = sheet
         self.left_mm = left_mm
         self.top_mm = top_mm
 
@@ -62,51 +96,81 @@ class Canvas:
     def lonlat(self, lon: float, lat: float) -> tuple[float, float]:
         return self.xy(*TO_UTM.transform(lon, lat))
 
+    def add(self, svg: str) -> None:
+        self.sheet.parts.append(svg)
+
     def group(self, name: str, **attrs: str | float) -> None:
-        self.parts.append(f'<g id="{name}" {attributes(attrs)}>')
+        self.add(f'<g id="{name}" {attributes(attrs)}>')
 
     def end(self) -> None:
-        self.parts.append("</g>")
+        self.add("</g>")
 
     def clip(self, name: str) -> None:
         """Start a group clipped to this frame."""
-        size = f'x="{self.left_mm}" y="{self.top_mm}" width="{self.frame.width_mm}" height="{self.frame.height_mm:.2f}"'
-        self.parts.append(f'<clipPath id="{name}-clip"><rect {size}/></clipPath><g id="{name}" clip-path="url(#{name}-clip)">')
+        size = f'width="{self.frame.width_mm}" height="{self.frame.height_mm:.2f}"'
+        self.add(f'<clipPath id="{name}-clip"><rect x="{self.left_mm}" y="{self.top_mm}" {size}/></clipPath>')
+        self.add(f'<g id="{name}" clip-path="url(#{name}-clip)">')
 
     def path_data(self, geometry: BaseGeometry) -> str:
         if geometry.is_empty:
             return ""
-        if hasattr(geometry, "geoms"):
-            return "".join(self.path_data(g) for g in geometry.geoms)
-        if geometry.geom_type == "Polygon":
+        if isinstance(geometry, Polygon):
             return "".join(self.path_data(LineString(r.coords)) + "Z" for r in [geometry.exterior, *geometry.interiors])
-        if geometry.geom_type not in ("LineString", "LinearRing"):
-            return ""
-        return "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in (self.xy(*c[:2]) for c in geometry.coords))
+        if isinstance(geometry, LineString):
+            return "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in (self.xy(c[0], c[1]) for c in geometry.coords))
+        return "".join(self.path_data(g) for g in getattr(geometry, "geoms", []))
+
+    def path(self, data: str, **attrs: str | float) -> None:
+        """A path already in sheet millimeters."""
+        self.add(f'<path d="{data}" {attributes(attrs)}/>')
 
     def shape(self, geometry: BaseGeometry, **attrs: str | float) -> None:
-        self.parts.append(f'<path d="{self.path_data(geometry)}" fill-rule="evenodd" stroke-linejoin="round" {attributes(attrs)}/>')
+        self.path(self.path_data(geometry), fill_rule="evenodd", stroke_linejoin="round", **attrs)
 
     def line(self, geometry: BaseGeometry, color: str, width_mm: float, **attrs: str | float) -> None:
-        self.shape(geometry, fill="none", stroke=color, stroke_width=round(width_mm, 3), stroke_linecap="round", **attrs)
+        self.shape(
+            geometry, fill="none", stroke=color, stroke_width=round(width_mm, 3), stroke_linecap="round", **attrs
+        )
 
     def rect(self, x: float, y: float, width: float, height: float, **attrs: str | float) -> None:
-        self.parts.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{width:.2f}" height="{height:.2f}" {attributes(attrs)}/>')
+        self.add(f'<rect x="{x:.2f}" y="{y:.2f}" width="{width:.2f}" height="{height:.2f}" {attributes(attrs)}/>')
 
-    def text(self, x: float, y: float, text: str, size_mm: float, halo: str | None = None, angle_deg: float = 0, **attrs: str | float) -> None:
+    def circle(self, x: float, y: float, radius_mm: float, **attrs: str | float) -> None:
+        self.add(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius_mm:.2f}" {attributes(attrs)}/>')
+
+    def text(
+        self,
+        x: float,
+        y: float,
+        text: str,
+        size_mm: float,
+        halo: str | None = None,
+        angle_deg: float = 0,
+        **attrs: str | float,
+    ) -> None:
         if halo:
-            attrs |= {"stroke": halo, "stroke_width": round(size_mm * 0.24, 2), "stroke_linejoin": "round", "paint_order": "stroke"}
-        spacing_mm = float(attrs.get("letter_spacing", 0))
-        width_mm = sum(0.36 if c in " .,iIlíjtf1°" else 0.72 if c.isupper() or c in "mw" else 0.56 for c in text) * size_mm + spacing_mm * len(text)
+            attrs |= {
+                "stroke": halo,
+                "stroke_width": round(size_mm * 0.24, 2),
+                "stroke_linejoin": "round",
+                "paint_order": "stroke",
+            }
+        width_mm = text_width_mm(text, size_mm) + float(attrs.get("letter_spacing", 0)) * len(text)
         left_mm = {"middle": -width_mm / 2, "end": -width_mm}.get(str(attrs.get("text_anchor")), 0)
-        outline = affinity.rotate(box(left_mm, -0.72 * size_mm, left_mm + width_mm, 0.1 * size_mm), angle_deg, origin=(0, 0))
-        PLACED.append(Placed(text, affinity.translate(outline, x, y)))
+        outline = box(left_mm, -0.72 * size_mm, left_mm + width_mm, 0.1 * size_mm)
+        outline = affinity.translate(affinity.rotate(outline, angle_deg, origin=(0, 0)), x, y)
+        self.sheet.placed.append(Placed(text, outline))
         turn = f" rotate({angle_deg:.1f})" if angle_deg else ""
-        self.parts.append(
-            f'<text transform="translate({x:.2f} {y:.2f}){turn}" font-size="{size_mm:.2f}" {attributes(attrs)}>{escape(text)}</text>'
-        )
+        place = f'transform="translate({x:.2f} {y:.2f}){turn}" font-size="{size_mm:.2f}"'
+        self.add(f"<text {place} {attributes(attrs)}>{escape(text)}</text>")
 
     def text_along(self, label: Label, scale: float, halo: str | None = None, **attrs: str | float) -> None:
         (ax, ay), (bx, by) = self.lonlat(label.lon_a, label.lat_a), self.lonlat(label.lon_b, label.lat_b)
         angle_deg = float(np.degrees(np.arctan2(by - ay, bx - ax)))
-        self.text((ax + bx) / 2, (ay + by) / 2, label.text, label.size_mm * scale, halo, angle_deg, text_anchor="middle", **attrs)
+        x, y = (ax + bx) / 2, (ay + by) / 2
+        self.text(x, y, label.text, label.size_mm * scale, halo, angle_deg, text_anchor="middle", **attrs)
+
+
+def sheet_canvas(sheet: Sheet) -> Canvas:
+    """A canvas for drawing in sheet millimeters only, with no map under it."""
+    return Canvas(Frame(0, 0, 1, 1, 1), sheet)

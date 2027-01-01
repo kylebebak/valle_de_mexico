@@ -1,50 +1,47 @@
-# Look of the map. Copy this file, change anything, then: uv run build.py --theme <name>
+# Quiet and light: cream paper, soft browns, pale blue water.
 
 [relief]
 # Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
-tint = [[2200, "#efe4cb"], [2500, "#e8d8b6"], [3000, "#d3b98d"], [3700, "#b8986c"], [4300, "#d9c8ab"], [4900, "#ffffff"]]
+tint = [
+  [2200, "#efe4cb"],
+  [2500, "#e8d8b6"],
+  [3000, "#d3b98d"],
+  [3700, "#b8986c"],
+  [4300, "#d9c8ab"],
+  [4900, "#ffffff"],
+]
 shadow = "#3d2a1c"
-shadow_strength = 0.95     # raise for more dramatic mountains
+shadow_strength = 0.95
 highlight = "#fffaf0"
 highlight_strength = 0.6
-exaggeration = 3.4        # vertical exaggeration of the shading
 outside = "#f3ecdd"       # land outside the basin fades toward this
-outside_fade = 0.74       # 0 = no fade, 1 = solid
-high_peaks_show = 0.9     # how much ground above 3,500 m escapes the outside fade
+outside_fade = 0.74
 
 [lakes]
 fill = "#86c5d8"
 shore = "#1f5f78"
-shore_mm = 0.35
 ripple = "#2f86a5"
-ripple_mm = 0.28
-ripple_count = 7
-ripple_step_m = 260
 
 [divide]
 color = "#b5341f"
-width_mm = 0.9
-glow_mm = 4.0
-glow_opacity = 0.16
 
 [contours]
-show = true
-step_m = 250
 color = "#6b4a2b"
-width_mm = 0.12
-opacity = 0.22
+
+[rivers]
+color = "#2f86a5"
 
 [peaks]
 fill = "#b5341f"
-minor_fill = "#5a4632"
-text = "#2a2018"
-halo = "#f7f0e0"
-show_minor = true
 
 [labels]
-basin_halo = "#e8d8b6"      # clears rivers from behind the basin label
-font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
-water_font = "Baskerville, Georgia, serif"
-water = "#06364b"
+basin_halo = "#e6d4b0"
 range = "#4a3826"
-range_opacity = 0.85
+
+[inset]
+land = "#f0e0bd"
+land_tlatelolco = "#e2ca9a"
+
+[panels]
+background = "#faf5e9"
+section_land = "#b8986c"

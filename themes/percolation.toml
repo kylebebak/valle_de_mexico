@@ -1,0 +1,80 @@
+# After the percolation pictures in moodboard/: gold, rust and crimson ground, bright blue water.
+
+[relief]
+# Color by elevation in meters. The lakes sit at about 2,240 and the plains run to about 2,500.
+tint = [
+  [2200, "#f0cf62"],
+  [2450, "#e9b341"],
+  [2800, "#dc7f30"],
+  [3300, "#c44a2c"],
+  [3900, "#9a2743"],
+  [4400, "#d98ac0"],
+  [4900, "#fff2fb"],
+]
+shadow = "#3c0f2a"
+shadow_strength = 0.85
+highlight = "#fff0a8"
+outside = "#fbf0cf"       # land outside the basin fades toward this
+outside_fade = 0.78
+
+[lakes]
+fill = "#58b4de"
+shore = "#0e4360"
+ripple = "#14678f"
+
+[divide]
+color = "#a3124f"
+width_mm = 1.1
+
+[contours]
+color = "#7a2418"
+
+[rivers]
+color = "#17769f"
+opacity = 0.95
+
+[peaks]
+fill = "#a3124f"
+minor_fill = "#5c1a2e"
+text = "#2a0f18"
+halo = "#fff4d2"
+
+[labels]
+basin_halo = "#e5a53c"
+water = "#052c44"
+range = "#6a1830"
+
+[towns]
+text = "#250b14"
+halo = "#fff6d8"
+
+[groups]
+mexica = "#d0106a"
+acolhua = "#0f7a3a"
+chalca = "#7a4a00"
+
+[modern_city]
+color = "#5a1040"
+border = "#4d0d3a"
+park = "#4fae3a"
+park_opacity = 0.9
+avenue = "#3f4a5e"
+casing = "#fff6d8"
+
+[waterworks]
+city = "#fbe29a"
+
+[inset]
+land = "#f2d06a"
+land_tlatelolco = "#e6a446"
+island = "#cf7a2c"
+compound = "#fff6d8"
+market = "#fbe9b0"
+
+[panels]
+background = "#fff7df"
+border = "#7a1838"
+text = "#2a0f18"
+muted = "#7a4a50"
+sheet_text = "#4d0d2c"
+section_land = "#c44a2c"

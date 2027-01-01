@@ -1,20 +1,19 @@
-"""Tenochtitlan and Tlatelolco from pics/CD_MEXICO_EN_1519.svg, moved to real coordinates."""
+"""Tenochtitlan and Tlatelolco from moodboard/CD_MEXICO_EN_1519.svg, moved to real coordinates."""
 
 import xml.etree.ElementTree as ET
 from functools import cache
-from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
-from shapely.geometry import LineString, MultiPolygon, Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 from svgelements import Matrix
 from svgelements import Path as SvgPath
 
-from canvas import TO_UTM
+from geo import MOODBOARD, TO_UTM
 
-PLAN_SVG = Path(__file__).parent / "pics" / "CD_MEXICO_EN_1519.svg"
+PLAN_SVG = MOODBOARD / "CD_MEXICO_EN_1519.svg"
 LAYER_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 
 # Plan pixels and the matching real place. The plan is drawn upright, but the real city is tilted about 8 degrees.
@@ -47,7 +46,6 @@ def to_utm(x_px: float, y_px: float) -> tuple[float, float]:
     a, b = fit()
     real = a * complex(x_px, -y_px) + b
     return real.real, real.imag
-
 
 
 def element_path(element: ET.Element) -> SvgPath | None:
@@ -94,7 +92,8 @@ def read_plan() -> list[PlanShape]:
             path.reify()
             geometry = to_geometry(path, fill != "none")
             if not geometry.is_empty:
-                shapes.append(PlanShape(layer, element.get("id", ""), None if fill == "none" else fill, None if stroke == "none" else stroke, geometry))
+                fill, stroke = (None if color == "none" else color for color in (fill, stroke))
+                shapes.append(PlanShape(layer, element.get("id", ""), fill, stroke, geometry))
         for child in element:
             visit(child, matrix, layer)
 
@@ -106,7 +105,8 @@ def read_plan() -> list[PlanShape]:
 
 def city_land() -> BaseGeometry:
     """Outline of the built-up island, canals closed over."""
-    land = MultiPolygon([p for s in read_plan() if s.layer == "CIUDAD" and s.fill and s.fill.startswith("#") for p in getattr(s.geometry, "geoms", [s.geometry]) if p.geom_type == "Polygon"]).buffer(25)
+    blocks = [s.geometry for s in read_plan() if s.layer == "CIUDAD" and s.fill and s.fill.startswith("#")]
+    land = unary_union(blocks).buffer(25)
     return land.buffer(-25)
 
 
@@ -116,4 +116,9 @@ if __name__ == "__main__":
         print("fit error m:", round(float(np.hypot(px[0] - real[0], px[1] - real[1]))))
     a, _ = fit()
     print("m per px", round(abs(a), 3), "tilt", round(float(np.degrees(np.angle(a))), 1))
-    print(len(read_plan()), "shapes, city area km2", round(city_land().area / 1e6, 1), [round(v) for v in city_land().bounds])
+    print(
+        len(read_plan()),
+        "shapes, city area km2",
+        round(city_land().area / 1e6, 1),
+        [round(v) for v in city_land().bounds],
+    )

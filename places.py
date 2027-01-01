@@ -40,11 +40,11 @@ class Town(NamedTuple):
     rank: int  # 1 = Triple Alliance capital or Azcapotzalco, the earlier Tepanec capital; 2 = major; 3 = other
     side: str = "E"  # which side the label goes: N, E, S, W
     drop_mm: float = 0  # moves the label down
+    modern: str = ""  # today's name, where it is well known and really different
 
 
 class Route(NamedTuple):
     name: str
-    kind: str  # causeway or aqueduct
     points: list[tuple[float, float]]
 
 
@@ -122,11 +122,15 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Alameda", -99.1439, 19.4350, -3, 12, "end", True),
     ModernPlace("Parque\nMéxico", -99.1695, 19.4123, 2.4, 0.4, "start"),
     ModernPlace("Viveros", -99.1773, 19.3540, -1.2, 1.6, "end"),
-    ModernPlace("Chapultepec", -99.2120, 19.4060, -0.6, 6.4, "middle"),
+    ModernPlace("Chapultepec", -99.1990, 19.4280, 0, -1.5, "middle"),
+    ModernPlace("Bosque de Tlalpan", -99.2010, 19.2861, 0, 5, "middle"),
+    ModernPlace("Desierto de\nlos Leones", -99.3135, 19.2870, 0, 0, "middle"),
+    ModernPlace("Milpa Alta", -99.0232, 19.1911, 2.4, 1.6, "start", True),
+    ModernPlace("Ex convento", -99.3103, 19.3135, 2.2, 1.6, "start", True),
 ]
 
 AVENUE_LABELS: list[Label] = [
-    Label("Paseo de la Reforma", -99.2325, 19.4052, -99.2075, 19.4327, 3.9),
+    Label("Reforma", -99.2264, 19.4102, -99.2192, 19.4251, 3.9),
     Label("Insurgentes Sur", -99.1745, 19.3690, -99.1665, 19.3940, 3.9),
     Label("Av. de los Insurgentes", -99.1460, 19.4690, -99.1230, 19.4960, 3.9),
     Label("Calzada de Tlalpan", -99.1325, 19.2935, -99.1310, 19.3245, 3.9),
@@ -134,7 +138,7 @@ AVENUE_LABELS: list[Label] = [
 ]
 
 # Group assignments follow the usual broad scheme for around 1519 and are simplified: see README.
-GROUPS: dict[str, str] = {
+NAME_BY_GROUP: dict[str, str] = {
     "mexica": "Mexica",
     "tepaneca": "Tepaneca",
     "acolhua": "Acolhua",
@@ -143,23 +147,24 @@ GROUPS: dict[str, str] = {
     "cuitlahuaca": "Cuitlahuaca y Mixquica",
     "chalca": "Chalca",
     "norte": "Norte, otomí y mixto",
+    "tlahuica": "Tlahuica (fuera de la cuenca)",
 }
 
 TOWNS: list[Town] = [
     Town("Tenochtitlan", -99.1314, 19.4351, "mexica", 1, "E", 9),
     Town("Tlatelolco", -99.1377, 19.4513, "mexica", 2, "E"),
-    Town("Tepeyacac", -99.1179, 19.4849, "mexica", 3, "E"),
+    Town("Tepeyacac", -99.1179, 19.4849, "mexica", 3, "E", modern="La Villa"),
     Town("Ecatepec", -99.0461, 19.6041, "mexica", 2, "W"),
-    Town("Tlacopan", -99.1907, 19.4554, "tepaneca", 1, "W"),
+    Town("Tlacopan", -99.1907, 19.4554, "tepaneca", 1, "W", modern="Tacuba"),
     Town("Azcapotzalco", -99.1850, 19.4840, "tepaneca", 1, "W"),
     Town("Tenayuca", -99.1680, 19.5322, "tepaneca", 3, "W"),
-    Town("Atlacuihuayan", -99.1877, 19.4009, "tepaneca", 3, "W", 5.4),
+    Town("Atlacuihuayan", -99.1877, 19.4009, "tepaneca", 3, "W", 2.6, modern="Tacubaya"),
     Town("Mixcoac", -99.1898, 19.3830, "tepaneca", 3, "W"),
     Town("Coyoacan", -99.1636, 19.3492, "tepaneca", 2, "W", 4.2),
     Town("Tultitlan", -99.1690, 19.6450, "tepaneca", 3, "W"),
     Town("Cuauhtitlan", -99.1790, 19.6710, "tepaneca", 2, "W"),
     Town("Tepotzotlan", -99.2231, 19.7173, "tepaneca", 3, "W"),
-    Town("Huitzilopochco", -99.1488, 19.3550, "culhua", 3, "N"),
+    Town("Huitzilopochco", -99.1488, 19.3550, "culhua", 3, "N", modern="Churubusco"),
     Town("Mexicaltzinco", -99.1227, 19.3577, "culhua", 3, "S"),
     Town("Iztapalapan", -99.0930, 19.3583, "culhua", 2, "E"),
     Town("Culhuacan", -99.1079, 19.3400, "culhua", 2, "W"),
@@ -171,30 +176,42 @@ TOWNS: list[Town] = [
     Town("Tepexpan", -98.9360, 19.6144, "acolhua", 3, "E"),
     Town("Chiconautla", -98.9983, 19.6302, "acolhua", 3, "N"),
     Town("Teotihuacan", -98.8757, 19.6875, "acolhua", 2, "E"),
-    Town("Otompan", -98.7584, 19.6992, "acolhua", 2, "E"),
+    Town("Otompan", -98.7584, 19.6992, "acolhua", 2, "E", modern="Otumba"),
     Town("Tepetlaoztoc", -98.8188, 19.5734, "acolhua", 3, "E"),
     Town("Xochimilco", -99.1018, 19.2629, "xochimilca", 2, "S"),
-    Town("Cuitlahuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S"),
+    Town("Cuitlahuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S", modern="Tláhuac"),
     Town("Mixquic", -98.9647, 19.2248, "cuitlahuaca", 3, "S"),
     Town("Xico", -98.9304, 19.2704, "chalca", 3, "S"),
     Town("Chalco", -98.8958, 19.2612, "chalca", 2, "E"),
     Town("Ixtapaluca", -98.8835, 19.3152, "chalca", 3, "E"),
     Town("Tlalmanalco", -98.8020, 19.2040, "chalca", 2, "W"),
-    Town("Amaquemecan", -98.7696, 19.1256, "chalca", 2, "W"),
+    Town("Amaquemecan", -98.7696, 19.1256, "chalca", 2, "W", modern="Amecameca"),
     Town("Tenanco", -98.8784, 19.1493, "chalca", 3, "W"),
     Town("Xaltocan", -99.0503, 19.7200, "norte", 2, "E"),
-    Town("Tzompanco", -99.1007, 19.7973, "norte", 3, "E"),
+    Town("Tzompanco", -99.1007, 19.7973, "norte", 3, "E", modern="Zumpango"),
+    Town("Tepoztlan", -99.0998, 18.9861, "tlahuica", 2, "E"),
     Town("Pachuca", -98.7400, 20.1270, "norte", 3, "W"),
 ]
 
 ROUTES: list[Route] = [
-    Route("Calzada de Tepeyacac", "causeway", [(-99.1355, 19.4560), (-99.1290, 19.4660), (-99.1179, 19.4849)]),
-    Route("Calzada de Tlacopan", "causeway", [(-99.1330, 19.4355), (-99.1510, 19.4378), (-99.1680, 19.4450), (-99.1907, 19.4554)]),
-    Route("Calzada de Tenayuca", "causeway", [(-99.1390, 19.4530), (-99.1680, 19.5322)]),
-    Route("Calzada de Iztapalapan", "causeway", [(-99.1330, 19.4320), (-99.1380, 19.3960), (-99.1410, 19.3700), (-99.1227, 19.3577), (-99.0930, 19.3583)]),
-    Route("Ramal de Coyoacan", "causeway", [(-99.1410, 19.3700), (-99.1488, 19.3550), (-99.1636, 19.3492)]),
-    Route("Acueducto de Chapultepec", "aqueduct", [(-99.1821, 19.4205), (-99.1690, 19.4440), (-99.1510, 19.4370), (-99.1330, 19.4348)]),
+    Route("Calzada de Tepeyacac", [(-99.1355, 19.4560), (-99.1290, 19.4660), (-99.1179, 19.4849)]),
+    Route(
+        "Calzada de Tlacopan",
+        [(-99.1330, 19.4355), (-99.1510, 19.4378), (-99.1680, 19.4450), (-99.1907, 19.4554)],
+    ),
+    Route("Calzada de Tenayuca", [(-99.1390, 19.4530), (-99.1680, 19.5322)]),
+    Route(
+        "Calzada de Iztapalapan",
+        [(-99.1330, 19.4320), (-99.1380, 19.3960), (-99.1410, 19.3700), (-99.1227, 19.3577), (-99.0930, 19.3583)],
+    ),
+    Route("Ramal de Coyoacan", [(-99.1410, 19.3700), (-99.1488, 19.3550), (-99.1636, 19.3492)]),
 ]
 
-# Where the cross-section runs: over Muñeco (highest point of Las Cruces), Tenochtitlan and Iztaccíhuatl, and a little beyond
-SECTION: list[tuple[float, float]] = [(-99.365, 19.226), (-99.3424, 19.2413), (-99.1314, 19.4351), (-98.6408, 19.1761), (-98.575, 19.144)]
+# The cross-section: over Muñeco (highest point of Las Cruces), Tenochtitlan, Iztaccíhuatl and a little beyond
+SECTION: list[tuple[float, float]] = [
+    (-99.365, 19.226),
+    (-99.3424, 19.2413),
+    (-99.1314, 19.4351),
+    (-98.6408, 19.1761),
+    (-98.575, 19.144),
+]

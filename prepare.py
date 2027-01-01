@@ -1,12 +1,8 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "scipy", "rasterio", "scikit-image", "shapely", "pyproj", "svgelements", "pillow"]
-# ///
 """Download elevation data and derive the georeferenced layers used by build.py.
 
     uv run prepare.py
 
-Writes to data/, which is not tracked. Everything is in UTM 14N (EPSG:32614), in meters.
+Writes to data/, which is not tracked. To fetch or derive something again, delete its file there first.
 """
 
 import heapq
@@ -14,39 +10,50 @@ import json
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable, NamedTuple
+from typing import NamedTuple
 
 import numpy as np
 import rasterio
 from numpy.typing import NDArray
-from pyproj import Transformer
 from rasterio.features import rasterize, shapes
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject, transform_bounds
-from scipy import ndimage
 from rasterio.windows import from_bounds
+from scipy import ndimage
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping, shape
+from shapely.geometry.base import BaseGeometry
 from shapely.ops import polygonize, unary_union
 from skimage.segmentation import watershed
 from svgelements import Path as SvgPath
 
-ROOT = Path(__file__).parent
-DATA = ROOT / "data"
-LAKE_SVG = ROOT / "pics" / "Div_territorial_1519_cuenca_de_mexico.svg"
+from geo import (
+    BUILT_CELL_M,
+    CELL_M,
+    CRS,
+    DATA,
+    EAST_M,
+    MODERN,
+    MOODBOARD,
+    NORTH_M,
+    SOUTH_M,
+    TO_UTM,
+    WEST_M,
+    Altepetl,
+    GeoJson,
+    Layers,
+    River,
+)
 
-CRS = "EPSG:32614"
-TO_UTM = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
+LAKE_SVG = MOODBOARD / "Div_territorial_1519_cuenca_de_mexico.svg"
+
 TILES: list[str] = [f"N{lat}_00_W{lon:03d}" for lat in (18, 19, 20) for lon in (99, 100)]
 TILE_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
 
-# Generous frame around the whole basin
-WEST_M, SOUTH_M, EAST_M, NORTH_M = 430_000, 2_085_000, 600_000, 2_250_000
-CELL_M = 30
 DIVIDE_CELL_M = 90
 RIVER_CELL_M = 120
 RIVER_MIN_AREA_KM2 = 22
-BUILT_CELL_M = 60
 
 
 class Plug(NamedTuple):
@@ -79,9 +86,19 @@ LAKE_DX_PX, LAKE_DY_PX = 368.66074 - 356.50768, 419.245 - 169.55524 - 134
 DIKE_DX_PX, DIKE_DY_PX = 368.66074 - 356.50768, 419.245 - 169.55524 - 238.67
 
 DIVISION_DX_PX, DIVISION_DY_PX = 368.66074, 419.245
-DIVISION_IDS = {"path4148", "path4156", "path4160", "path4168", "path5087", "path5091", "path5093", "path5097", "path5099"}
+DIVISION_IDS = {
+    "path4148",
+    "path4156",
+    "path4160",
+    "path4168",
+    "path5087",
+    "path5091",
+    "path5093",
+    "path5097",
+    "path5099",
+}
 # A point inside each area. Tlatelolco had been under Tenochtitlan since 1473, so the two are joined.
-ALTEPETL_SEEDS: dict[str, list[tuple[float, float]]] = {
+SEEDS_BY_ALTEPETL: dict[str, list[tuple[float, float]]] = {
     "mexica": [(-99.1314, 19.4300), (-99.1250, 19.5000)],
     "tepaneca": [(-99.2300, 19.4500)],
     "acolhua": [(-98.8836, 19.5135)],
@@ -95,46 +112,69 @@ STREET_NAMES = (
     "Calzada de Guadalupe|Río Consulado|Chapultepec|Melchor Ocampo|Puente de Alvarado|Avenida Hidalgo|Avenida Juárez|"
     "Calzada Vallejo|República de Argentina"
 )
-LANDMARK_NAMES = "^(Plaza de la Constituci.n|Alameda Central|Plaza de las Tres Culturas|Catedral Metropolitana.*|Palacio Nacional)$"
-OVERPASS_QUERIES: dict[str, str] = {
-    "streets": f'way["highway"~"^(primary|secondary|trunk|tertiary|motorway)$"]["name"~"{STREET_NAMES}"](19.395,-99.185,19.475,-99.09);',
-    "landmarks": f'(way["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12);relation["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12););',
-    "water": '(way["natural"="water"]["name"](19.1,-99.3,20.1,-98.2)(if:length()>3000);relation["natural"="water"]["name"](19.1,-99.3,20.1,-98.2););',
+AVENUE_NAMES = (
+    "^Avenida Paseo de la Reforma|^Avenida Insurgentes (Sur|Norte|Centro)$|Calzada de Tlalpan|San Antonio Abad|"
+    "Avenida José María Pino Suárez|México *- *Tacuba|México-Tenochtitlan|Ribera de San Cosme|^Avenida Hidalgo$|"
+    "^Calle Tacuba$"
+)
+LANDMARK_NAMES = (
+    "^(Plaza de la Constituci.n|Alameda Central|Plaza de las Tres Culturas|Catedral Metropolitana.*|Palacio Nacional)$"
+)
+QUERY_BY_FILE: dict[str, str] = {
+    "streets": f'''
+        way["highway"~"^(primary|secondary|trunk|tertiary|motorway)$"]["name"~"{STREET_NAMES}"]
+            (19.395,-99.185,19.475,-99.09);''',
+    "landmarks": f'''
+        (way["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12);
+        relation["name"~"{LANDMARK_NAMES}"](19.42,-99.15,19.46,-99.12););''',
+    "water": """
+        (way["natural"="water"]["name"](19.1,-99.3,20.1,-98.2)(if:length()>3000);
+        relation["natural"="water"]["name"](19.1,-99.3,20.1,-98.2););""",
+    "avenues": f'''
+        way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]["name"~"{AVENUE_NAMES}"]
+            (19.15,-99.30,19.60,-99.08);''',
+    # Chapultepec has no outlines by section in OpenStreetMap. Postal code 11580 is the first section; 11100 is the
+    # second and third, which the Dolores cemetery separates.
+    "places": """
+        (rel["boundary"="postal_code"]["postal_code"~"^(11100|11580)$"](19.39,-99.24,19.44,-99.17);
+        way["landuse"="cemetery"]["name"="Panteón Civil de Dolores"](19.39,-99.23,19.43,-99.18);
+        way["leisure"="park"]["name"~"^(Parque México|Alameda Central)$"](19.40,-99.18,19.44,-99.13);
+        way["leisure"="park"]["name"="Vivero Coyoacán"](19.34,-99.19,19.37,-99.16);
+        rel["leisure"="nature_reserve"]["name"="Bosque de Tlalpan"](19.27,-99.23,19.31,-99.17);
+        rel["boundary"="national_park"]["name"~"Desierto de los Leones"](19.25,-99.36,19.36,-99.26);
+        way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););""",
 }
-# Chapultepec has no outlines by section in OpenStreetMap. Postal code 11580 is the first section; 11100 is the second and
-# third, which the Dolores cemetery separates.
-OVERPASS_QUERIES["avenues"] = (
-    'way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]["name"~"^Avenida Paseo de la Reforma|^Avenida Insurgentes (Sur|Norte|Centro)$|'
-    "Calzada de Tlalpan|San Antonio Abad|Avenida José María Pino Suárez|México *- *Tacuba|México-Tenochtitlan|Ribera de San Cosme|^Avenida Hidalgo$|"
-    '^Calle Tacuba$"](19.15,-99.30,19.60,-99.08);'
-)
-OVERPASS_QUERIES["places"] = (
-    '(rel["boundary"="postal_code"]["postal_code"~"^(11100|11580)$"](19.39,-99.24,19.44,-99.17);'
-    'way["landuse"="cemetery"]["name"="Panteón Civil de Dolores"](19.39,-99.23,19.43,-99.18);'
-    'way["leisure"="park"]["name"~"^(Parque México|Alameda Central)$"](19.40,-99.18,19.44,-99.13);'
-    'way["leisure"="park"]["name"="Vivero Coyoacán"](19.34,-99.19,19.37,-99.16);'
-    'way["aeroway"="runway"](19.40,-99.11,19.46,-99.04);'
-    'way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););'
-)
-CHAPULTEPEC_CUT = [(-99.2055, 19.4160), (-99.2120, 19.4215)]  # from the north tip of the cemetery to the edge of the forest
+# From the north tip of the cemetery to the edge of the forest
+CHAPULTEPEC_CUT = [(-99.2055, 19.4160), (-99.2120, 19.4215)]
 
-WORLDCOVER_URL = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif"
+WORLDCOVER_URL = (
+    "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif"
+)
 WORLDCOVER_BUILT = 50
 
 
 def download_modern() -> None:
     """OpenStreetMap streets, landmarks, water and the CDMX border; built-up area for 2021."""
-    folder = DATA / "modern"
-    folder.mkdir(parents=True, exist_ok=True)
-    for name, body in OVERPASS_QUERIES.items():
+    MODERN.mkdir(parents=True, exist_ok=True)
+    for name, body in QUERY_BY_FILE.items():
         query = urllib.parse.urlencode({"data": f"[out:json][timeout:60];{body}out geom;"}).encode()
-        download(folder / f"{name}.json", urllib.request.Request(OVERPASS_URL, query, USER_AGENT))
-    params: dict[str, str] = {"q": "Ciudad de México", "featuretype": "state", "countrycodes": "mx", "format": "json", "polygon_geojson": "1", "polygon_threshold": "0.0002"}
-    download(folder / "cdmx.json", urllib.request.Request(f"{NOMINATIM_URL}?{urllib.parse.urlencode(params)}", headers=USER_AGENT))
+        download(MODERN / f"{name}.json", urllib.request.Request(OVERPASS_URL, query, USER_AGENT))
+    params: dict[str, str] = {
+        "q": "Ciudad de México",
+        "featuretype": "state",
+        "countrycodes": "mx",
+        "format": "json",
+        "polygon_geojson": "1",
+        "polygon_threshold": "0.0002",
+    }
+    download(
+        MODERN / "cdmx.json",
+        urllib.request.Request(f"{NOMINATIM_URL}?{urllib.parse.urlencode(params)}", headers=USER_AGENT),
+    )
 
-    if not (folder / "built_2021.npy").exists():
+    if not (MODERN / "built_2021.npy").exists():
         urls = [WORLDCOVER_URL.format(tile=t) for t in ("N18W102", "N18W099")]
-        np.save(folder / "built_2021.npy", built_fraction(urls, lambda v: v == WORLDCOVER_BUILT, overview_level=1))
+        np.save(MODERN / "built_2021.npy", built_fraction(urls, lambda v: v == WORLDCOVER_BUILT, overview_level=1))
 
 
 def download(path: Path, request: urllib.request.Request) -> None:
@@ -144,7 +184,9 @@ def download(path: Path, request: urllib.request.Request) -> None:
             path.write_bytes(response.read())
 
 
-def built_fraction(urls: list[str], is_built: Callable[[NDArray[np.uint8]], NDArray[np.bool_]], overview_level: int | None = None) -> NDArray[np.float32]:
+def built_fraction(
+    urls: Sequence[str], is_built: Callable[[NDArray[np.uint8]], NDArray[np.bool_]], overview_level: int | None = None
+) -> NDArray[np.float32]:
     height, width = (NORTH_M - SOUTH_M) // BUILT_CELL_M, (EAST_M - WEST_M) // BUILT_CELL_M
     total = np.zeros((height, width), np.float32)
     options = {} if overview_level is None else {"overview_level": overview_level}
@@ -211,10 +253,18 @@ def svg_to_utm(x_px: float, y_px: float) -> tuple[float, float]:
     return float(x_m), float(y_m)
 
 
+def polygons_in(geometry: BaseGeometry) -> list[Polygon]:
+    return [p for p in getattr(geometry, "geoms", [geometry]) if isinstance(p, Polygon)]
+
+
+def svg_path(element_id: str) -> SvgPath:
+    element = next(e for e in ET.parse(LAKE_SVG).iter() if e.get("id") == element_id)
+    return SvgPath(element.get("d"))
+
+
 def read_lakes() -> MultiPolygon:
-    element = next(e for e in ET.parse(LAKE_SVG).iter() if e.get("id") == "path2951")
     rings: list[Polygon] = []
-    for sub in SvgPath(element.get("d")).as_subpaths():
+    for sub in svg_path("path2951").as_subpaths():
         points: list[tuple[float, float]] = []
         for segment in SvgPath(sub):
             if segment.end is None:
@@ -231,45 +281,47 @@ def read_lakes() -> MultiPolygon:
 
 
 def read_dike() -> LineString:
-    element = next(e for e in ET.parse(LAKE_SVG).iter() if e.get("id") == "path3038")
     points: list[tuple[float, float]] = []
-    for segment in SvgPath(element.get("d")):
+    for segment in svg_path("path3038"):
         if segment.end is not None and type(segment).__name__ != "Move":
             points += [svg_to_utm(p.x + DIKE_DX_PX, p.y + DIKE_DY_PX) for p in (segment.point(t) for t in (0, 0.5, 1))]
     return LineString(points)
 
 
-def read_modern_places() -> dict[str, Any]:
-    """Chapultepec by section, three parks and the airport as areas; the airport's runways as lines."""
-    areas: dict[str, Any] = {}
-    runways: list[LineString] = []
-    for element in json.loads((DATA / "modern" / "places.json").read_text())["elements"]:
-        if element["tags"].get("aeroway") == "runway":
-            runways.append(LineString([TO_UTM.transform(g["lon"], g["lat"]) for g in element["geometry"]]))
-            continue
+def read_modern_places() -> dict[str, GeoJson]:
+    """Chapultepec by section, five more parks and the airport, as areas."""
+    area_by_name: dict[str, BaseGeometry] = {}
+    for element in json.loads((MODERN / "places.json").read_text())["elements"]:
         rings = [element] if "geometry" in element else element["members"]
-        lines = [LineString([TO_UTM.transform(g["lon"], g["lat"]) for g in ring["geometry"]]) for ring in rings if ring.get("geometry")]
-        areas[element["tags"]["name"]] = unary_union(list(polygonize(lines)))
+        lines = [
+            LineString([TO_UTM.transform(g["lon"], g["lat"]) for g in ring["geometry"]])
+            for ring in rings
+            if ring.get("geometry")
+        ]
+        area_by_name[element["tags"]["name"]] = unary_union(list(polygonize(lines)))
     cut = LineString([TO_UTM.transform(*p) for p in CHAPULTEPEC_CUT]).buffer(5)
-    rest = areas["11100"].difference(areas["Panteón Civil de Dolores"].buffer(30)).difference(cut)
-    west, east = sorted(sorted(rest.geoms, key=lambda p: -p.area)[:2], key=lambda p: p.centroid.x)
-    result = {
-        "Chapultepec I": areas["11580"],
+    cemetery = area_by_name["Panteón Civil de Dolores"].buffer(30)
+    rest = polygons_in(area_by_name["11100"].difference(cemetery).difference(cut))
+    west, east = sorted(sorted(rest, key=lambda p: -p.area)[:2], key=lambda p: p.centroid.x)
+    result: dict[str, BaseGeometry] = {
+        "Chapultepec I": area_by_name["11580"],
         "Chapultepec II": east,
         "Chapultepec III": west,
-        "Alameda": areas["Alameda Central"],
-        "Parque México": areas["Parque México"],
-        "Viveros": areas["Vivero Coyoacán"],
-        "AICM": areas["Aeropuerto Internacional de la Ciudad de México"],
+        "Alameda": area_by_name["Alameda Central"],
+        "Parque México": area_by_name["Parque México"],
+        "Viveros": area_by_name["Vivero Coyoacán"],
+        "Bosque de Tlalpan": area_by_name["Bosque de Tlalpan"],
+        "Desierto de los Leones": area_by_name["Parque Nacional Desierto de los Leones"],
+        "AICM": area_by_name["Aeropuerto Internacional de la Ciudad de México"],
     }
     print("modern places, hectares:", {name: round(area.area / 1e4) for name, area in result.items()})
-    return {name: mapping(area) for name, area in result.items()} | {"Runways": mapping(unary_union(runways))}
+    return {name: mapping(area) for name, area in result.items()}
 
 
-def read_altepetl() -> dict[str, Any]:
+def read_altepetl() -> dict[str, Altepetl]:
     """The three Triple Alliance territories from the lake SVG, as bands along their borders.
 
-    The source draws lines, not areas. Its sheet edge cuts Tlacopan, Tenochtitlan and Texcoco off, so no border is drawn there.
+    The source draws lines, not areas. Its sheet edge cuts all three off, so no border is drawn there.
     """
     walls: list[LineString] = []
     for element in ET.parse(LAKE_SVG).iter():
@@ -287,16 +339,22 @@ def read_altepetl() -> dict[str, Any]:
                 points += [svg_to_utm(p.x + DIVISION_DX_PX, p.y + DIVISION_DY_PX) for p in ends]
     sheet = Polygon([svg_to_utm(x, y) for x, y in ((0, 0), (1439.7, 0), (1439.7, 1905.5), (0, 1905.5))])
     gap_m = 180  # closes small gaps between the source's lines
-    areas = list(sheet.difference(unary_union(walls).buffer(gap_m)).geoms)
-    result: dict[str, Any] = {}
-    for name, seeds in ALTEPETL_SEEDS.items():
+    areas = polygons_in(sheet.difference(unary_union(walls).buffer(gap_m)))
+    result: dict[str, Altepetl] = {}
+    for name, seeds in SEEDS_BY_ALTEPETL.items():
         found = [next(a for a in areas if a.contains(Point(TO_UTM.transform(*seed)))) for seed in seeds]
         area = unary_union([a.buffer(gap_m + 20, join_style="mitre") for a in found]).buffer(-20).intersection(sheet)
         result[name] = {"area": mapping(area), "border": mapping(area.boundary.difference(sheet.boundary.buffer(250)))}
     return result
 
 
-def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -> list[dict[str, Any]]:
+def coarsen(dem: NDArray[np.float32], cell_m: int) -> NDArray[np.float32]:
+    step = cell_m // CELL_M
+    rows, cols = dem.shape[0] // step, dem.shape[1] // step
+    return dem[: rows * step, : cols * step].reshape(rows, step, cols, step).mean(axis=(1, 3))
+
+
+def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -> list[River]:
     """Flood uphill from the lakes, remembering which way each cell drains, then keep the busiest channels."""
     transform = from_origin(WEST_M, NORTH_M, RIVER_CELL_M, RIVER_CELL_M)
     lake = rasterize([lakes], dem.shape, transform=transform).astype(bool)
@@ -306,7 +364,7 @@ def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -
     height_m = dem.ravel().tolist()
     downstream = np.full(rows * cols, -1, np.int64)
     done = (~allowed | lake).ravel().tolist()
-    queue: list[tuple[float, int]] = [(height_m[i], i) for i in np.flatnonzero(lake.ravel())]
+    queue: list[tuple[float, int]] = [(height_m[i], i) for i in np.flatnonzero(lake.ravel()).tolist()]
     heapq.heapify(queue)
     order: list[int] = []
     steps = (-width, width, -1, 1, -width - 1, -width + 1, width - 1, width + 1)
@@ -334,7 +392,7 @@ def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -
         if below >= 0 and (below not in main_child or area[cell] > area[main_child[below]]):
             main_child[below] = int(cell)
     sources = [int(c) for c in np.flatnonzero(is_river) if int(c) not in main_child]
-    rivers: list[dict[str, Any]] = []
+    rivers: list[River] = []
     for source in sources:
         cells: list[int] = [source]
         while (below := int(downstream[cells[-1]])) >= 0:
@@ -342,7 +400,9 @@ def find_rivers(dem: NDArray[np.float32], lakes: MultiPolygon, basin: Polygon) -
             cells.append(below)
             if in_lake[below] or not on_main_stem:
                 break
-        points = np.array([(WEST_M + (c % width + 0.5) * RIVER_CELL_M, NORTH_M - (c // width + 0.5) * RIVER_CELL_M) for c in cells])
+        points = np.array(
+            [(WEST_M + (c % width + 0.5) * RIVER_CELL_M, NORTH_M - (c // width + 0.5) * RIVER_CELL_M) for c in cells]
+        )
         if len(points) > 12:
             middle = ndimage.gaussian_filter1d(points, 2.5, axis=0, mode="nearest")
             line = LineString(middle).simplify(25)
@@ -373,23 +433,28 @@ def main() -> None:
     if not dem_path.exists():
         np.save(dem_path, warp_dem(download_tiles(), CELL_M))
     dem: NDArray[np.float32] = np.load(dem_path)
-    step = DIVIDE_CELL_M // CELL_M
-    rows, cols = dem.shape[0] // step, dem.shape[1] // step
-    coarse = dem[: rows * step, : cols * step].reshape(rows, step, cols, step).mean(axis=(1, 3))
 
     lakes = read_lakes()
     grid = from_origin(WEST_M, NORTH_M, CELL_M, CELL_M)
     shore = rasterize([lakes.boundary.buffer(40)], dem.shape, transform=grid).astype(bool)
-    print("\nmodern elevation along the shoreline, 5/25/50/75/95%:", np.percentile(dem[shore], [5, 25, 50, 75, 95]).round())
+    print(
+        "\nmodern elevation along the shoreline, 5/25/50/75/95%:",
+        np.percentile(dem[shore], [5, 25, 50, 75, 95]).round(),
+    )
     print("lake area km2:", round(lakes.area / 1e6))
 
-    basin = find_basin(coarse, unary_union(lakes))
+    basin = find_basin(coarsen(dem, DIVIDE_CELL_M), lakes)
     print("basin area km2:", round(basin.area / 1e6), "bounds", [round(b) for b in basin.bounds])
-    step = RIVER_CELL_M // CELL_M
-    rows, cols = dem.shape[0] // step, dem.shape[1] // step
-    rivers = find_rivers(dem[: rows * step, : cols * step].reshape(rows, step, cols, step).mean(axis=(1, 3)), lakes, basin)
+    rivers = find_rivers(coarsen(dem, RIVER_CELL_M), lakes, basin)
     print("river reaches:", len(rivers))
-    layers = {"lakes": mapping(lakes), "basin": mapping(basin), "dike": mapping(read_dike()), "altepetl": read_altepetl(), "modern_places": read_modern_places(), "rivers": rivers}
+    layers: Layers = {
+        "lakes": mapping(lakes),
+        "basin": mapping(basin),
+        "dike": mapping(read_dike()),
+        "altepetl": read_altepetl(),
+        "modern_places": read_modern_places(),
+        "rivers": rivers,
+    }
     (DATA / "layers.json").write_text(json.dumps(layers))
 
 
