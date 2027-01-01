@@ -99,9 +99,10 @@ DIVISION_IDS = {
 }
 # A point inside each area. Tlatelolco had been under Tenochtitlan since 1473, so the two are joined.
 SEEDS_BY_ALTEPETL: dict[str, list[tuple[float, float]]] = {
-    "mexica": [(-99.1314, 19.4300), (-99.1250, 19.5000)],
-    "tepaneca": [(-99.2300, 19.4500)],
-    "acolhua": [(-98.8836, 19.5135)],
+    "tenochtitlan": [(-99.1314, 19.4300), (-99.1250, 19.5000)],
+    "tlacopan": [(-99.2300, 19.4500)],
+    "texcoco": [(-98.8836, 19.5135)],
+    "coyoacan": [(-99.2500, 19.3000)],
 }
 
 USER_AGENT = {"User-Agent": "map-script/0.1"}
@@ -329,9 +330,9 @@ def read_modern_places() -> dict[str, GeoJson]:
 
 
 def read_altepetl() -> dict[str, Altepetl]:
-    """The three Triple Alliance territories from the lake SVG, as bands along their borders.
+    """The Triple Alliance territories and Coyoacán from the lake SVG, as bands along their borders.
 
-    The source draws lines, not areas. Its sheet edge cuts all three off, so no border is drawn there.
+    The source draws lines, not areas. Its sheet edge cuts all four off, so no border is drawn there.
     """
     walls: list[LineString] = []
     for element in ET.parse(LAKE_SVG).iter():

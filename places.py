@@ -113,10 +113,18 @@ LAKE_LABELS: list[Label] = [
     Label("Lago de Chalco", -98.985, 19.283, -98.925, 19.283, 5),
 ]
 
+# The altepetl with a border on the map. Tlacopan and Coyoacán were separate altepetl of the same people, the Tepaneca.
+GROUP_BY_ALTEPETL: dict[str, str] = {
+    "tenochtitlan": "mexica",
+    "tlacopan": "tepaneca",
+    "texcoco": "acolhua",
+    "coyoacan": "tepaneca",
+}
 BORDER_LABELS: list[tuple[Label, str]] = [
-    (Label("México-Tenochtitlan", -99.290, 19.545, -99.200, 19.535, 7), "mexica"),
-    (Label("Tlacopan", -99.285, 19.455, -99.235, 19.440, 7), "tepaneca"),
-    (Label("Texcoco", -98.800, 19.480, -98.740, 19.480, 7), "acolhua"),
+    (Label("México-Tenochtitlan", -99.290, 19.545, -99.200, 19.535, 7), "tenochtitlan"),
+    (Label("Tlacopan", -99.285, 19.455, -99.235, 19.440, 7), "tlacopan"),
+    (Label("Texcoco", -98.800, 19.480, -98.740, 19.480, 7), "texcoco"),
+    (Label("Coyoacán", -99.285, 19.362, -99.225, 19.347, 7), "coyoacan"),
 ]
 BASIN_LABEL_AT = (-98.395, 19.625)
 
@@ -210,22 +218,22 @@ TOWNS: list[Town] = [
     Town("Tenayuca", -99.1680, 19.5322, "tepaneca", 3, "W"),
     Town("Atlacuihuayan", -99.1877, 19.4009, "tepaneca", 3, "W", 2.6, modern="Tacubaya"),
     Town("Mixcoac", -99.1898, 19.3830, "tepaneca", 3, "W"),
-    Town("Coyoacan", -99.1636, 19.3492, "tepaneca", 2, "W", 4.2),
-    Town("Tultitlan", -99.1690, 19.6450, "tepaneca", 3, "W"),
-    Town("Cuauhtitlan", -99.1790, 19.6710, "tepaneca", 2, "W"),
-    Town("Tepotzotlan", -99.2231, 19.7173, "tepaneca", 3, "W"),
+    Town("Coyoacán", -99.1636, 19.3492, "tepaneca", 2, "W", 4.2),
+    Town("Tultitlán", -99.1690, 19.6450, "tepaneca", 3, "W"),
+    Town("Cuauhtitlán", -99.1790, 19.6710, "tepaneca", 2, "W"),
+    Town("Tepotzotlán", -99.2231, 19.7173, "tepaneca", 3, "W"),
     Town("Huitzilopochco", -99.1488, 19.3550, "culhua", 3, "N", modern="Churubusco"),
     Town("Mexicaltzinco", -99.1227, 19.3577, "culhua", 3, "S"),
     Town("Iztapalapan", -99.0930, 19.3583, "culhua", 2, "E"),
-    Town("Culhuacan", -99.1079, 19.3400, "culhua", 2, "W"),
+    Town("Culhuacán", -99.1079, 19.3400, "culhua", 2, "W"),
     Town("Texcoco", -98.8836, 19.5135, "acolhua", 1, "E"),
     Town("Huexotla", -98.8727, 19.4786, "acolhua", 3, "E"),
-    Town("Coatlinchan", -98.8729, 19.4513, "acolhua", 3, "E"),
-    Town("Chimalhuacan", -98.9471, 19.4180, "acolhua", 3, "E"),
+    Town("Coatlinchán", -98.8729, 19.4513, "acolhua", 3, "E"),
+    Town("Chimalhuacán", -98.9471, 19.4180, "acolhua", 3, "E"),
     Town("Acolman", -98.9110, 19.6380, "acolhua", 3, "E"),
     Town("Tepexpan", -98.9360, 19.6144, "acolhua", 3, "E"),
     Town("Chiconautla", -98.9983, 19.6302, "acolhua", 3, "N"),
-    Town("Teotihuacan", -98.8757, 19.6875, "acolhua", 2, "E"),
+    Town("Teotihuacán", -98.8757, 19.6875, "acolhua", 2, "E"),
     Town("Otompan", -98.7584, 19.6992, "acolhua", 2, "E", modern="Otumba"),
     Town("Tepetlaoztoc", -98.8188, 19.5734, "acolhua", 3, "E"),
     Town("Tizayucan", -98.9816, 19.8412, "acolhua", 3, "E"),
@@ -238,8 +246,8 @@ TOWNS: list[Town] = [
     Town("Zultepec", -98.6246, 19.5851, "acolhua", 3, "E", modern="Tecoaque"),
     Town("Xochimilco", -99.1018, 19.2629, "xochimilca", 2, "S"),
     Town("Malacachtepec Momoxco", -99.0232, 19.1911, "xochimilca", 3, "S", modern="Milpa Alta"),
-    Town("Cuitlahuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S", modern="Tláhuac"),
-    Town("Mixquic", -98.9647, 19.2248, "cuitlahuaca", 3, "S"),
+    Town("Cuitláhuac", -99.0047, 19.2691, "cuitlahuaca", 2, "S", modern="Tláhuac"),
+    Town("Míxquic", -98.9647, 19.2248, "cuitlahuaca", 3, "S"),
     Town("Xico", -98.9304, 19.2704, "chalca", 3, "S"),
     Town("Chalco", -98.8958, 19.2612, "chalca", 2, "E"),
     Town("Ixtapaluca", -98.8835, 19.3152, "chalca", 3, "E"),
@@ -248,7 +256,7 @@ TOWNS: list[Town] = [
     Town("Tenanco", -98.8784, 19.1493, "chalca", 3, "W"),
     Town("Xaltocan", -99.0503, 19.7200, "norte", 2, "E"),
     Town("Tzompanco", -99.1007, 19.7973, "norte", 3, "E", modern="Zumpango"),
-    Town("Tepoztlan", -99.0998, 18.9861, "xochimilca", 2, "E"),
+    Town("Tepoztlán", -99.0998, 18.9861, "xochimilca", 2, "E"),
 ]
 
 # The cross-section: over Muñeco (highest point of Las Cruces), Tenochtitlan, Iztaccíhuatl and a little beyond

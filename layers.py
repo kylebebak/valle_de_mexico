@@ -23,6 +23,7 @@ from places import (
     AVENUES,
     BASIN_LABEL_AT,
     BORDER_LABELS,
+    GROUP_BY_ALTEPETL,
     LAKE_LABELS,
     MARKETS,
     MODERN_PLACES,
@@ -155,7 +156,7 @@ def draw_altepetl(scene: Scene) -> None:
     near_basin = scene.basin.intersection(scene.bounds)
     canvas.group("altepetl")
     for name, entry in scene.layers["altepetl"].items():
-        color = scene.theme["groups"][name]
+        color = scene.theme["groups"][GROUP_BY_ALTEPETL[name]]
         area, border = shape(entry["area"]), shape(entry["border"])
         band = border.buffer(style["band_m"]).intersection(area).intersection(near_basin)
         canvas.shape(band, fill=color, fill_opacity=style["band_opacity"])
@@ -268,8 +269,10 @@ def draw_range_labels(scene: Scene) -> None:
 def draw_altepetl_labels(scene: Scene) -> None:
     theme = scene.theme
     font: Attrs = {"font_family": theme["labels"]["water_font"], "font_style": "italic", "font_weight": 700}
-    for item, group in BORDER_LABELS:
-        scene.canvas.text_along(item, scene.k, theme["towns"]["halo"], fill=theme["groups"][group], **font)
+    for item, altepetl in BORDER_LABELS:
+        scene.canvas.text_along(
+            item, scene.k, theme["towns"]["halo"], fill=theme["groups"][GROUP_BY_ALTEPETL[altepetl]], **font
+        )
 
 
 def draw_basin_label(scene: Scene) -> None:

@@ -63,7 +63,7 @@ color = "#1f7f86"
 max_mm = 0.9
 opacity = 0.8
 
-[altepetl]                # borders of the three Triple Alliance partners
+[altepetl]                # borders of the Triple Alliance partners and Coyoacán
 line_mm = 0.5
 band_m = 600              # soft band along the inside of each border
 band_opacity = 0.24

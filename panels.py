@@ -440,7 +440,7 @@ def draw_title(scene: Scene) -> None:
     y0, row_mm, size = top + 60, 11.4, 8
     label: Attrs = {"font_family": font, "fill": color}
     heading: Attrs = label | {"font_weight": 700, "letter_spacing": 0.5}
-    canvas.text(left + 1, y0, "ALTEPETL POR GRUPO", 6.6, halo, **heading)
+    canvas.text(left + 1, y0, "POBLACIONES POR ETNIA", 6.6, halo, **heading)
     for i, (group, name) in enumerate(NAME_BY_GROUP.items()):
         y = y0 + 13 + i * row_mm
         ring: Attrs = {"stroke": theme["towns"]["ring"], "stroke_width": outline_mm(theme, 0.7)}
@@ -473,7 +473,7 @@ def draw_title(scene: Scene) -> None:
 
     rows: list[tuple[str, Callable[[float], None]]] = [
         ("Parteaguas de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
-        ("Límite de altepetl (Triple Alianza)", line_key(theme["groups"]["mexica"], theme["altepetl"]["line_mm"])),
+        ("Límite de altépetl (solo algunos)", line_key(theme["groups"]["mexica"], theme["altepetl"]["line_mm"])),
         ("Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
         ("Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
         ("Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
