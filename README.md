@@ -20,6 +20,15 @@ uv run build.py --theme dark       # just one scheme
 uv run build.py --high-res-mountains   # sharper mountain shading, for printing
 ```
 
+To print:
+
+```sh
+uv run playwright install chromium     # once: the browser that turns the SVG into a PDF
+uv run make_pdf.py                     # codex; or --theme dark -> out/basin-<scheme>.pdf and out/basin-<scheme>-test-page.pdf
+```
+
+The first PDF is the whole map at 1000 x 947 mm, always with the sharper mountains (about 128 dots per inch; everything else is vector, with the fonts embedded). The second is a letter-size page with three pieces of it at actual size and a ruler. Print it at 100% and look at the small text, the dots and the colors before paying for the big one. The map runs to the edge of the sheet with no bleed, so the print shop should use wider paper and trim it.
+
 A build takes a few seconds, so try things. It lists any labels that overlap.
 
 To look around, open the SVG in a browser.
@@ -178,4 +187,5 @@ Other limits:
 - [x] 4. Legibility: declutter the center, modern names, seven color schemes
 - [x] 5. Check history against sources: town groups, causeways, positions, populations
 - [x] 6. Credits and licenses in this file; none on the map, which is for a wall at home
-- [ ] 7. Proof at print size, make a print-ready PDF
+- [x] 7. Print-ready PDF and a test page at actual size
+- [ ] 8. Check the test page on paper, then print the map

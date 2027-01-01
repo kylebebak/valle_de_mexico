@@ -17,6 +17,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "playwright>=1.66.1",
     "ruff",
     "ty",
 ]
