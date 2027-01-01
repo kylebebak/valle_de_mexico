@@ -1,0 +1,93 @@
+# Settings shared by every theme. Any of them can be overridden in a theme file.
+
+[layers]                  # switch any feature off with false
+relief = true
+contours = true
+rivers = true
+altepetl = true
+divide = true
+lakes = true
+modern_city = true
+cdmx_border = true
+waterworks = true         # causeways, dike, aqueduct
+city = true               # the real outline of Tenochtitlan on the main map
+lake_labels = true
+range_labels = true
+peaks = true
+towns = true
+modern_places = true
+avenues = true
+basin_label = true
+inset = true
+section = true
+before_after = true
+legend = true
+
+[rivers]
+color = "#1f7f86"
+max_mm = 0.9
+opacity = 0.8
+
+[altepetl]                # borders of the three Triple Alliance partners
+line_mm = 0.5
+band_m = 600              # soft band along the inside of each border
+band_opacity = 0.24
+
+[groups]
+mexica = "#c2185b"
+tepaneca = "#2f3f9e"
+acolhua = "#1d6b3c"
+culhua = "#1a1a1a"
+xochimilca = "#7a4fb5"
+cuitlahuaca = "#0b7fab"
+chalca = "#8a5a00"
+norte = "#77706a"
+
+[towns]
+text = "#22120e"
+halo = "#fdf3dc"
+ring = "#ffffff"
+
+[modern_city]
+color = "#4a1735"
+opacity = 0.62
+dot_mm = 0.62
+spacing_m = 260
+border = "#4a1735"
+border_mm = 1.0
+casing = "#fff6e2"         # light edge that lifts the CDMX border off other lines
+casing_mm = 2.6
+avenue = "#4b5566"
+avenue_mm = 0.9
+park = "#6f9a2e"
+park_opacity = 0.75
+
+[waterworks]
+causeway = "#5b2416"
+causeway_mm = 0.7
+dike = "#2a1410"
+dike_mm = 1.1
+aqueduct = "#f7fbff"
+aqueduct_mm = 0.45
+city = "#f6e3b8"
+city_edge = "#5b2416"
+
+[inset]
+land = "#f0d59c"
+land_tlatelolco = "#e6bd78"
+island = "#c98f4e"
+compound = "#fff6e2"
+compound_edge = "#5b2416"
+temple = "#b3232a"
+stone = "#8f8377"
+market = "#f7ead0"
+modern = "#4a1735"
+barrio_tenochtitlan = "#8f1746"
+barrio_tlatelolco = "#2f3f9e"
+
+[panels]
+background = "#fbf1db"
+background_opacity = 0.9
+border = "#5b2416"
+text = "#2b1512"
+muted = "#6f5446"

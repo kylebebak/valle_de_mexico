@@ -42,6 +42,7 @@ halo = "#f7f0e0"
 show_minor = true
 
 [labels]
+basin_halo = "#e8d8b6"      # clears rivers from behind the basin label
 font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
 water_font = "Baskerville, Georgia, serif"
 water = "#06364b"

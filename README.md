@@ -15,40 +15,74 @@ and the ghost of the modern city on top.
 
 ## Usage
 
-    uv run prepare.py                  # once: downloads ~240 MB of elevation data, derives lakes and divide
-    uv run build.py                    # whole basin, dark -> out/basin-dark.svg and .png
-    uv run build.py --theme paper      # any file in themes/
-    uv run build.py --frame lakes      # closer portrait crop
-    uv run build.py --panels           # mark the space reserved for inset and legend
+    uv run prepare.py                  # once: downloads about 250 MB, derives lakes, divide and rivers
+    uv run build.py                    # whole basin, codex -> out/basin-codex.svg and .png
+    uv run build.py --theme paper      # or atlas, dark
+    uv run build.py --frame lakes      # closer portrait crop, without the side panels
     uv run build.py --final            # full-resolution relief, for printing
 
-Colors, line widths, contours and minor peaks are set in `themes/*.toml`. Copy one to try a new look.
-Labels, peaks and frames are lists at the top of `build.py`.
+- `themes/defaults.toml` has a `[layers]` table that switches each feature on or off, plus shared colors and sizes.
+  Any theme file can override any of it.
+- `places.py` holds the towns, groups, peaks, labels and causeways.
+- `panels.py` draws the inset, cross-section, small maps, title and legend. `cityplan.py` places the city plan.
 
 ## Design
 
-- **Color**: light and legible, with dark, dramatic mountain shadows. Candidates: `paper` (cream and umber), `atlas`
-  (greens), `codex` (ochre, turquoise and dark red). `dark` is the original charcoal look.
+- **Color**: `codex` (ochre, turquoise and dark red) is the working palette, with dark, dramatic mountain shadows.
+  `paper` is the fallback. The panels haven't been tuned for `dark`.
 - **Endorheic basin**: terrain inside the watershed is lit, everything outside is faded. The divide is computed from
   elevation data, with the artificial drainage cuts (Nochistongo, Tequixquiac) plugged. Result: 9,577 km², and the plugs change it by
   less than 0.1%.
-- **Mountains**: the big ones labeled with elevations, minor ones small.
-- **Altepetl**: towns as dots colored by group, with soft territories instead of hard borders.
-- **Modern city**: faint stipple over land and old lakebed, plus a thin CDMX outline.
-- **Tenochtitlan**: a large inset, since the island is only about 3 cm wide on the main map.
+- **Mountains**: a ring of named summits with elevations, plus range names, so it reads as a basin.
+- **Altepetl**: towns as dots colored by group. Only the three Triple Alliance partners (Tenochtitlan, Texcoco, Tlacopan)
+  get borders, drawn across the lake. Azcapotzalco, the earlier Tepanec capital, gets a full-size circle too.
+- **Modern city**: stipple where land is built up; the Ciudad de México border, with a light edge so it stands apart from
+  the older borders; Reforma, Insurgentes, Tlalpan and México-Tacuba; Chapultepec by section, Alameda, Parque México and
+  Viveros de Coyoacán as green shapes; the airport (AICM) as its outline and runways; dots for Villa Olímpica and the Zócalo.
+- **Legibility rule**: 1519 town names are dark and upright, modern names are purple and italic.
+  Avenues are thin slate lines, so they stay apart from the crimson Mexica border.
+- **Tenochtitlan inset**, bottom right: the 1519 plan at its true position, with modern avenues and plazas in purple.
+- **Cross-section**, bottom left: Las Cruces at its highest point (Muñeco), Tenochtitlan, Iztaccíhuatl. Vertical
+  exaggeration 4x. The lake surface is level with its shores.
+- **Before and after**, top right: the lake in 1519, the city in 2021.
+- Text is large, and `build.py` lists any labels that overlap.
 
 ## Sources
 
 | Layer | Source |
 |---|---|
-| Relief, basin divide | Public elevation data (Copernicus GLO-30) |
-| Lakes, rivers, towns | `pics/Div_territorial_1519_cuenca_de_mexico.svg` |
-| City inset | `pics/CD_MEXICO_EN_1519.svg`, recolored |
-| Dikes, causeways, small islands | `pics/tenochtitlan_engineering.jpg` |
-| Peak and range names | `pics/Valle_de_Mexico_xxi.svg` |
-| Modern sprawl, CDMX border | Public datasets, to be chosen |
+| Relief, divide, rivers, cross-section | Copernicus GLO-30 elevation data |
+| Lakes, Nezahualcóyotl dike | `pics/Div_territorial_1519_cuenca_de_mexico.svg` |
+| City plan, Ahuítzotl dike | `pics/CD_MEXICO_EN_1519.svg`, recolored |
+| Town positions | OpenStreetMap lookups of ruins, churches and town centers; some entered by hand |
+| Triple Alliance borders | `pics/Div_territorial_1519_cuenca_de_mexico.svg` |
+| Modern city | ESA WorldCover 2021 |
+| Peaks, avenues, parks, airport, plazas, CDMX border, remaining water | OpenStreetMap |
+
+Printing or sharing the map needs credit lines for these, which aren't on it yet.
 
 ## Known uncertainties
+
+Entered from general knowledge and still to be checked against a historical source:
+
+- Which group each town belongs to. This is a simplified scheme, and Cuauhtitlan, Ecatepec and the northern towns are
+  the most debatable.
+- The causeways and the Chapultepec aqueduct on the main map, which are approximate lines between known points.
+- Hand-entered positions: Azcapotzalco, Iztapalapan, Mixcoac, Acolman, Tultitlan, Cuauhtitlan, Tlalmanalco, Pachuca.
+
+Other limits:
+
+- Chapultepec's sections come from postal codes 11580 (first) and 11100 (second and third, split at the Dolores cemetery).
+  They are close to the park's sections but not an official outline. The cemetery is left out.
+- Alameda and Parque México are drawn about 90 m larger on each side so they can be seen.
+- The lake's depth in the cross-section is only for show. It was a few meters deep, too thin to draw at that scale.
+- The Triple Alliance borders are schematic in the source, and stop where its sheet ends: in the west for Tenochtitlan and
+  Tlacopan, in the east for Texcoco. The source also puts Azcapotzalco, a Tepanec town, inside Tenochtitlan's area.
+- "Peñón del Rosario" is unnamed in OpenStreetMap ("El Monumento"). The name comes from `pics/Valle_de_Mexico_xxi.svg`
+  and its rough position there.
+- Rivers are computed from modern terrain, so on the plains they may not match the 1519 courses. The Apan plain in the
+  east has small closed basins of its own, which the map draws as if they overflowed toward the lakes.
+- The city plan fits modern control points within 50 m, but its landmarks are only as good as the source.
 
 - The lake map was fitted to real coordinates by matching its relief image to the elevation data. Half of its shoreline
   then falls between 2,235 and 2,241 m on modern ground, which has sunk in places since 1519.
@@ -64,7 +98,8 @@ Labels, peaks and frames are lists at the top of `build.py`.
 ## Status
 
 - [x] 1. Base: relief, basin divide, lakes, main peaks
-- [ ] 2. Towns, altepetl groups, rivers, causeways, dikes
-- [ ] 3. Modern city and CDMX border
-- [ ] 4. Tenochtitlan inset, with modern Zócalo and streets as an overlay
-- [ ] 5. Title, legend, scale, print-ready PDF
+- [x] 2. Rough draft of every layer and panel
+- [x] 3. Triple Alliance borders, ring of peaks, modern places and avenues
+- [ ] 4. Legibility: proof the center and the inset at print size, thin out whatever still competes
+- [ ] 5. Check history against sources (town groups, causeways, names)
+- [ ] 6. Add credits, tune the other themes (in `dark`, the title and legend are dark on dark), make a print-ready PDF
