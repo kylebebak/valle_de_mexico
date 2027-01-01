@@ -149,12 +149,16 @@ def polygons_of(geometry: BaseGeometry) -> list[Polygon]:
     return [g for g in getattr(geometry, "geoms", [geometry]) if isinstance(g, Polygon)]
 
 
+def without_small_holes(geometry: BaseGeometry, min_area_m2: float) -> BaseGeometry:
+    parts = polygons_of(geometry)
+    return unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= min_area_m2]) for p in parts])
+
+
 def city_land() -> BaseGeometry:
     """Outline of the built-up island, canals closed over."""
     blocks = [s.geometry for s in read_plan() if s.layer == "CIUDAD" and s.fill and s.fill.startswith("#")]
     land = unary_union(blocks).buffer(25)
-    parts = polygons_of(land.buffer(-25))
-    return unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= MIN_POND_M2]) for p in parts])
+    return without_small_holes(land.buffer(-25), MIN_POND_M2)
 
 
 if __name__ == "__main__":

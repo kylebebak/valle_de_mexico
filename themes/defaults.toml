@@ -33,6 +33,8 @@ high_peaks_show = 0.9     # how much ground above 3,500 m escapes that fade
 
 [lakes]
 shore_mm = 0.35
+drained_shore_mm = 0.4    # the old lake in the small 2021 map, top right
+drained_opacity = 0.28
 
 [divide]
 width_mm = 0.9

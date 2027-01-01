@@ -435,8 +435,12 @@ def draw_1519(scene: Scene, canvas: Canvas) -> None:
 
 def draw_2021(scene: Scene, canvas: Canvas) -> None:
     style, modern = scene.theme["lakes"], scene.theme["modern_city"]
-    canvas.shape(scene.lakes, fill="none", stroke=style["shore"], stroke_width=0.35, stroke_dasharray="1.2 0.9")
+    # The drained lake is a faint wash inside a solid shore, and today's water has the full color. The smallest islets
+    # would be blobs at this size.
+    old_lake = cityplan.without_small_holes(scene.lakes, 2e6)
+    canvas.shape(old_lake, fill=style["fill"], fill_opacity=style["drained_opacity"], stroke="none")
     draw_built_dots(canvas, "built-2021", 420, modern["panel_dot_mm"], modern["color"], modern["opacity"])
+    canvas.shape(old_lake, fill="none", stroke=style["shore"], stroke_width=style["drained_shore_mm"])
     water = osm_water(MODERN / "water.json")
     canvas.shape(water, fill=style["fill"], stroke=style["shore"], stroke_width=0.2)
 
