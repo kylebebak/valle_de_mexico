@@ -93,19 +93,19 @@ Printing or sharing the map needs credit lines for these, which aren't on it yet
 
 ### Moodboard
 
-Names go place, period, content. The original names are kept here because they help find the authors for the credits.
+File names go place, period, content. The linked pages give the authors and licenses for the credits.
 
-| File in `moodboard/` | What it is | Original name |
+| File in `moodboard/` | What it is | Source |
 |---|---|---|
-| `basin_1519_altepetl_borders.svg` | Lakes, towns, dike and altepetl borders. **Traced**: lakes, Nezahualcóyotl dike, Triple Alliance borders | `Div_territorial_1519_cuenca_de_mexico.svg` |
-| `tenochtitlan_1519_city_plan.svg` | Plan of Tenochtitlan and Tlatelolco. **Traced**: the inset | `CD_MEXICO_EN_1519.svg` |
-| `basin_1519_lakes_and_towns.svg` | The same base map as the first one, in English and without borders | `Basin_of_Mexico_1519_map-en.svg` |
-| `tenochtitlan_1519_causeways_and_canals.jpg` | Causeways, canals, aqueducts and the dike around the city | `tenochtitlan_engineering.jpg` |
-| `basin_antique_relief_map.png` | Old hand-drawn relief map; the model for the `lithograph` theme | `old_timey_map.png` |
-| `basin_lakes_on_relief.png` | The old lakes over shaded relief and modern roads | `valle_topo.png` |
-| `basin_modern_valleys_and_peaks.svg` | Valleys, ranges and peaks of the basin today; source of the name "Peñón del Rosario" | `Valle_de_Mexico_xxi.svg` |
-| `basin_modern_satellite.png` | Google satellite view, from an INEGI page | `google_satellite_inegi.png` |
-| `uureg_nuur_satellite.jpg` | Uureg Nuur, a lake in Mongolia; the model for the `satellite` theme | `Uureg_Nuur.jpg` |
+| `basin_1519_altepetl_borders.svg` | Lakes, towns, dike and altepetl borders. **Traced**: lakes, Nezahualcóyotl dike, Triple Alliance borders | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Div_territorial_1519_Cuenca_de_M%C3%A9xico.svg) |
+| `tenochtitlan_1519_city_plan.svg` | Plan of Tenochtitlan and Tlatelolco. **Traced**: the inset | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CD_MEXICO_EN_1519.svg) |
+| `basin_1519_lakes_and_towns.svg` | The same base map as the first one, in English and without borders | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-en.svg) |
+| `tenochtitlan_1519_causeways_and_canals.jpg` | Causeways, canals, aqueducts and the dike around the city | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tenochtitlan.jpg) |
+| `basin_antique_relief_map.png` | Old hand-drawn relief map; the model for the `lithograph` theme | |
+| `basin_lakes_on_relief.png` | The old lakes over shaded relief and modern roads | |
+| `basin_modern_valleys_and_peaks.svg` | Valleys, ranges and peaks of the basin today; source of the name "Peñón del Rosario" | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Valle_de_Mexico_xxi.svg) |
+| `basin_modern_satellite.png` | Google satellite view, from an INEGI page | |
+| `uureg_nuur_satellite.jpg` | Uureg Nuur, a lake in Mongolia; the model for the `satellite` theme | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Uureg_Nuur.jpg) |
 | `percolation*.png` | Own sketches; the model for the `percolation` theme | |
 
 ## Known uncertainties
