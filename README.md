@@ -93,11 +93,9 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 | Extent of La Lagunilla | Wikipedia for the [barrio's limits](https://es.wikipedia.org/wiki/La_Lagunilla) and the [shopping streets](https://en.wikipedia.org/wiki/La_Lagunilla_Market); [Excélsior](https://www.excelsior.com.mx/trending/que-puedes-encontrar-en-la-lagunilla-ademas-de-ropa-usada/1710903) for the streets of the Sunday tianguis |
 | Extent of La Merced | [Wikipedia](https://en.wikipedia.org/wiki/La_Merced_(neighborhood)) for the barrio's limits and the commercial old part; [PUEC-UNAM, *Los Mercados de La Merced*](https://puec.unam.mx/pdf/libros_digitales/mercados_la_merced_un_diagnostico_integral_revitalizacion_economica_desarrollo_social.pdf), maps 1 and 8, for the area of the big markets |
 
-Printing or sharing the map needs credit lines for these, which aren't on it yet.
-
 ### Moodboard
 
-File names go place, period, content. The linked pages give the authors and licenses for the credits.
+File names go place, period, content. Authors and licenses are under Credits and licenses.
 
 | File in `moodboard/` | What it is | Source |
 |---|---|---|
@@ -105,12 +103,38 @@ File names go place, period, content. The linked pages give the authors and lice
 | `tenochtitlan_1519_city_plan.svg` | Plan of Tenochtitlan and Tlatelolco. **Traced**: the inset | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CD_MEXICO_EN_1519.svg) |
 | `basin_1519_lakes_and_towns.svg` | The same base map as the first one, in English and without borders | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-en.svg) |
 | `tenochtitlan_1519_causeways_and_canals.jpg` | Causeways, canals, aqueducts and the dike around the city | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tenochtitlan.jpg) |
-| `basin_antique_relief_map.png` | Old hand-drawn relief map; the model for the `lithograph` theme | |
-| `basin_lakes_on_relief.png` | The old lakes over shaded relief and modern roads | |
+| `basin_antique_relief_map.png` | The Valley of Mexico, a 1910 relief map with the lakes as they were at the conquest; the model for the `lithograph` theme | [Yale Library](https://collections.library.yale.edu/catalog/15952269), [color scan](https://www.latinamericanstudies.org/aztec-maps.htm) |
+| `basin_lakes_on_relief.png` | The old lakes over shaded relief and modern roads | [Instagram](https://www.instagram.com/p/DVe-bSvDXnp/) |
 | `basin_modern_valleys_and_peaks.svg` | Valleys, ranges and peaks of the basin today; source of the name "Peñón del Rosario" | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Valle_de_Mexico_xxi.svg) |
-| `basin_modern_satellite.png` | Google satellite view, from an INEGI page | |
 | `uureg_nuur_satellite.jpg` | Uureg Nuur, a lake in Mongolia; the model for the `satellite` theme | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Uureg_Nuur.jpg) |
 | `percolation*.png` | Own sketches; the model for the `percolation` theme | |
+
+## Credits and licenses
+
+The map itself carries no credits, because it's for a wall at home. To publish it or hand out copies, put the ones for the data and the traced maps on it or next to it.
+
+### Data
+
+- **Elevation**: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. ([License](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf))
+- **Streets, parks, markets, peaks, borders, place positions**: © OpenStreetMap contributors, [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright), Open Database License.
+- **Built-up area**: © [ESA WorldCover](https://esa-worldcover.org) project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shown as dots.
+
+### Traced maps
+
+- **Lakes, Nezahualcóyotl dike, altepetl borders**: adapted from [Div territorial 1519 Cuenca de México](https://commons.wikimedia.org/wiki/File:Div_territorial_1519_Cuenca_de_M%C3%A9xico.svg) by Sarumo74, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). That map is based on Charles Gibson's *Los aztecas bajo el dominio español* and on [Basin of Mexico 1519 map-es](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-es.svg) by Sémhur, after Yavidaxiu and historicair, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: fitted to real coordinates, recolored, and only these layers kept.
+- **Tenochtitlan inset, Ahuítzotl dike**: adapted from [CD MEXICO EN 1519](https://commons.wikimedia.org/wiki/File:CD_MEXICO_EN_1519.svg) by Sarumo74, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes: fitted to real coordinates, recolored, labels replaced, modern places added.
+
+The base map of the lakes is share-alike, so a published version of this map may have to be CC BY-SA 4.0 too.
+
+### Other files in `moodboard/`
+
+- `basin_1519_lakes_and_towns.svg`: Sémhur, after Yavidaxiu and historicair, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Basin_of_Mexico_1519_map-en.svg). Not traced.
+- `basin_modern_valleys_and_peaks.svg`: Sarumo74, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Valle_de_Mexico_xxi.svg). One peak name comes from it.
+- `tenochtitlan_1519_causeways_and_canals.jpg`: Hanns Prem, [public domain](https://commons.wikimedia.org/wiki/File:Tenochtitlan.jpg).
+- `uureg_nuur_satellite.jpg`: NASA, [public domain](https://commons.wikimedia.org/wiki/File:Uureg_Nuur.jpg).
+- `basin_antique_relief_map.png`: [The Valley of Mexico, from recent surveys](https://collections.library.yale.edu/catalog/15952269), drawn by H. F. Milne and engraved by John Addison for the Hakluyt Society, London, 1910 (Series II, vol. 25). Published before 1931, so public domain in the United States. The image is a crop of [this scan](https://www.latinamericanstudies.org/aztec-maps.htm).
+- `basin_lakes_on_relief.png`: posted by [semo_dron on Instagram](https://www.instagram.com/p/DVe-bSvDXnp/), with no license given; it isn't clear who made it. Only used as a visual reference.
+- `percolation*.png`: own work.
 
 ## Known uncertainties
 
@@ -153,4 +177,5 @@ Other limits:
 - [x] 3. Triple Alliance borders, ring of peaks, modern places and avenues
 - [x] 4. Legibility: declutter the center, modern names, seven color schemes
 - [x] 5. Check history against sources: town groups, causeways, positions, populations
-- [ ] 6. Add credits, proof at print size, make a print-ready PDF
+- [x] 6. Credits and licenses in this file; none on the map, which is for a wall at home
+- [ ] 7. Proof at print size, make a print-ready PDF
