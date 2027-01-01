@@ -70,7 +70,7 @@ def load_theme(name: str) -> Theme:
 
 
 def draw(theme: Theme, high_res_mountains: bool) -> Sheet:
-    sheet = Sheet()
+    sheet = Sheet(theme["labels"]["outline"])
     data: Layers = json.loads((DATA / "layers.json").read_text())
     city, lakes = cityplan.city_land(), shape(data["lakes"])
     if theme["layers"]["city"]:

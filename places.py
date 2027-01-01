@@ -123,6 +123,7 @@ BASIN_LABEL_AT = (-98.395, 19.625)
 MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Zócalo", -99.1331, 19.4326, 2, 13.2, "start", True),
     ModernPlace("AICM", -99.0721, 19.4361, 0, -7.5, "middle"),
+    ModernPlace("Estadio\nAzteca", -99.1505, 19.3029, -2.4, -0.6, "end", True),
     ModernPlace("Villa Olímpica", -99.1855, 19.2990, -2.4, 1.6, "end", True),
     ModernPlace("Alameda", -99.1439, 19.4350, -3, 12, "end", True),
     ModernPlace("Parque\nMéxico", -99.1695, 19.4123, 2.4, 0.4, "start"),
@@ -140,17 +141,33 @@ MODERN_PLACES: list[ModernPlace] = [
 MARKETS: list[ModernPlace] = [
     ModernPlace("La Merced", -99.1239, 19.4263, 3.4, 2, "start"),
     ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 2, "start"),
-    ModernPlace("Central de Abasto", -99.0907, 19.3731, 3.4, 0.6, "start"),
+    ModernPlace("Central de Abasto", -99.0907, 19.3731, 7.6, 0.6, "start"),
     ModernPlace("La Nueva Viga", -99.0988, 19.3698, -3.4, -2, "end"),
 ]
 
 # In the Tenochtitlan inset
 INSET_MARKETS: list[ModernPlace] = [
-    ModernPlace("La Merced", -99.1239, 19.4263, 0, 6.6, "middle"),
+    ModernPlace("La Merced", -99.1239, 19.4263, 0, 13, "middle"),
+    ModernPlace("La Lagunilla", -99.1364, 19.4428, 0, -5, "middle"),
+    ModernPlace("Tepito", -99.1284, 19.4448, 0, 1, "middle"),
     ModernPlace("San Juan Pugibet", -99.1446, 19.4300, 0, 6.6, "middle"),
     ModernPlace("Jamaica", -99.1228, 19.4084, 3.4, 1.7, "start"),
 ]
 
+# Roughly where the street market fills the streets: between Peralvillo, Rivero, Avenida del Trabajo and Eje 1 Norte
+TEPITO_STREET_MARKET: list[LonLat] = [
+    (-99.1327, 19.4434),
+    (-99.1327, 19.446),
+    (-99.1326, 19.4475),
+    (-99.1323, 19.4487),
+    (-99.1302, 19.4482),
+    (-99.1276, 19.4475),
+    (-99.1257, 19.4471),
+    (-99.1244, 19.4448),
+    (-99.1232, 19.4429),
+    (-99.1257, 19.4429),
+    (-99.1308, 19.4432),
+]
 INSET_PLACES: list[ModernPlace] = [
     ModernPlace("MUNAL", -99.1394, 19.4365, 8, -4.6, "middle", True),
     ModernPlace("Bellas Artes", -99.1413, 19.4355, 7, 12.5, "middle", True),

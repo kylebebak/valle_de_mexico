@@ -50,7 +50,8 @@ class Placed(NamedTuple):
 class Sheet:
     """The SVG being written, plus the outline of every label so that overlaps can be reported."""
 
-    def __init__(self) -> None:
+    def __init__(self, outline_ratio: float) -> None:
+        self.outline_ratio = outline_ratio  # of the light edge around text, to the text size
         self.parts: list[str] = []
         self.placed: list[Placed] = []
 
@@ -151,7 +152,7 @@ class Canvas:
         if halo:
             attrs |= {
                 "stroke": halo,
-                "stroke_width": round(size_mm * 0.24, 2),
+                "stroke_width": round(size_mm * self.sheet.outline_ratio, 2),
                 "stroke_linejoin": "round",
                 "paint_order": "stroke",
             }

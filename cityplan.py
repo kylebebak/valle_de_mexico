@@ -1,4 +1,4 @@
-"""Tenochtitlan and Tlatelolco from moodboard/CD_MEXICO_EN_1519.svg, moved to real coordinates."""
+"""Tenochtitlan and Tlatelolco from moodboard/tenochtitlan_1519_city_plan.svg, moved to real coordinates."""
 
 import xml.etree.ElementTree as ET
 from functools import cache
@@ -13,7 +13,7 @@ from svgelements import Path as SvgPath
 
 from geo import MOODBOARD, TO_UTM
 
-PLAN_SVG = MOODBOARD / "CD_MEXICO_EN_1519.svg"
+PLAN_SVG = MOODBOARD / "tenochtitlan_1519_city_plan.svg"
 LAYER_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 
 # Plan pixels and the matching real place. The plan is drawn upright, but the real city is tilted about 8 degrees.
@@ -40,6 +40,29 @@ def fit() -> tuple[complex, complex]:
     real = np.array([complex(x, y) for _, (x, y) in CONTROLS])
     coef, *_ = np.linalg.lstsq(np.c_[plan, np.ones(len(plan))], real, rcond=None)
     return complex(coef[0]), complex(coef[1])
+
+
+# Main roads and causeways, along the middle of the bands in the plan (UTM meters). The plan also has thin lines for
+# smaller causeways to Azcapotzalco and Tenayuca, which are left out.
+CAUSEWAYS: list[LineString] = [
+    # Tlacopan: the plan stops at 482,995, and the rest continues in the same direction
+    LineString([(485_844, 2_149_013), (482_995, 2_149_402), (482_400, 2_149_483)]),
+    LineString(  # Tepeyacac
+        [
+            (485_858, 2_149_002),
+            (485_976, 2_149_797),
+            (485_984, 2_149_835),
+            (486_460, 2_150_980),
+            (486_499, 2_151_280),
+            (486_830, 2_152_296),
+        ]
+    ),
+    LineString([(486_132, 2_148_712), (485_739, 2_145_981)]),  # Iztapalapan
+    LineString([(485_291, 2_149_088), (485_516, 2_150_630)]),
+    LineString([(485_404, 2_149_073), (485_629, 2_150_614)]),
+    LineString([(486_198, 2_149_176), (486_280, 2_149_746)]),
+    LineString([(486_416, 2_148_912), (487_656, 2_148_733)]),
+]
 
 
 def to_utm(x_px: float, y_px: float) -> tuple[float, float]:

@@ -46,7 +46,7 @@ from geo import (
     River,
 )
 
-LAKE_SVG = MOODBOARD / "Div_territorial_1519_cuenca_de_mexico.svg"
+LAKE_SVG = MOODBOARD / "basin_1519_altepetl_borders.svg"
 
 TILES: list[str] = [f"N{lat}_00_W{lon:03d}" for lat in (18, 19, 20) for lon in (99, 100)]
 TILE_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
@@ -131,8 +131,21 @@ QUERY_BY_FILE: dict[str, str] = {
         way["leisure"="nature_reserve"]["name"="Parque Nacional Cerro de la Estrella"](19.32,-99.12,19.37,-99.07);
         rel["boundary"="protected_area"]["name"="Ejidos de Xochimilco y San Gregorio Atlapulco"]
             (19.2,-99.2,19.35,-98.98);
+        way["landuse"]["name"="Central de Abasto de la Ciudad de México"](19.35,-99.12,19.39,-99.07);
+        way["amenity"="marketplace"]["name"~"Merced$|Lagunilla|Tepito$"](19.42,-99.14,19.45,-99.11);
         way["amenity"]["name"="Universidad Nacional Autónoma de México"](19.30,-99.21,19.34,-99.16);
         way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););""",
+}
+# Shaded in the Tenochtitlan inset. Tepito is mostly a street market, which has no outline in OpenStreetMap.
+BUILDINGS_BY_MARKET: dict[str, list[str]] = {
+    "La Merced": ["Mercado La Merced", "Anexo de la Merced"],
+    "La Lagunilla": ["Mercado Lagunilla", "Mi Mercado Lagunilla Ropa y Tela"],
+    "Tepito": [
+        "Mercado 14 Tepito",
+        "Mercado 23 Tepito",
+        "Mercado 36 Tepito",
+        "Mercado De Zapatos Granaditas Tepito",
+    ],
 }
 # From the north tip of the cemetery to the edge of the forest
 CHAPULTEPEC_CUT = [(-99.2055, 19.4160), (-99.2120, 19.4215)]
@@ -279,7 +292,7 @@ def read_dike() -> LineString:
 
 
 def read_modern_places() -> dict[str, GeoJson]:
-    """Chapultepec by section, seven more parks, the UNAM campus and the airport, as areas."""
+    """Chapultepec by section, seven more parks, the UNAM campus, markets and the airport, as areas."""
     area_by_name: dict[str, BaseGeometry] = {}
     for element in json.loads((MODERN / "places.json").read_text())["elements"]:
         rings = [element] if "geometry" in element else element["members"]
@@ -305,6 +318,10 @@ def read_modern_places() -> dict[str, GeoJson]:
         "Cerro de la Estrella": area_by_name["Parque Nacional Cerro de la Estrella"],
         "Xochimilco": area_by_name["Ejidos de Xochimilco y San Gregorio Atlapulco"],
         "UNAM": area_by_name["Universidad Nacional Autónoma de México"],
+        "Central de Abasto": area_by_name["Central de Abasto de la Ciudad de México"],
+        **{
+            market: unary_union([area_by_name[name] for name in names]) for market, names in BUILDINGS_BY_MARKET.items()
+        },
         "AICM": area_by_name["Aeropuerto Internacional de la Ciudad de México"],
     }
     print("modern places, hectares:", {name: round(area.area / 1e4) for name, area in result.items()})

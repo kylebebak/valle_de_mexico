@@ -55,6 +55,8 @@ font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
 water_font = "Baskerville, Georgia, serif"
 water = "#06364b"
 range_opacity = 0.85
+symbol_outline = 0.7       # thickness of the edge around circles, squares and triangles: 0.5 = half, 0 = none
+outline = 0.18            # light edge around text, as a share of the text size
 
 [rivers]
 color = "#1f7f86"
@@ -94,11 +96,15 @@ avenue = "#d4570f"
 avenue_mm = 0.95          # dot size
 avenue_gap_mm = 1.9
 market = "#e39a00"
+market_opacity = 0.94
+street_market_opacity = 0.4 # Tepito, in the inset
 park = "#6f9a2e"
 park_opacity = 0.75
 
 [waterworks]
 causeway = "#5b2416"
+causeway_mm = 1.2         # dot size, in the inset
+causeway_gap_mm = 2.2
 dike = "#2a1410"
 dike_mm = 1.1
 city = "#f6e3b8"

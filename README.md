@@ -27,6 +27,7 @@ To look around, open the SVG in a browser.
 | To change | Edit |
 |---|---|
 | Colors, line widths, how dramatic the mountains are | a file in `themes/` |
+| How thick the light edges around text and symbols are | `outline` and `symbol_outline` under `[labels]` in `themes/defaults.toml` |
 | Which features are drawn | the `[layers]` table in `themes/defaults.toml`: set any to `false` |
 | Towns, peaks, modern places, label positions | `places.py` |
 | Title, legend, inset, cross-section, 1519 and 2021 maps | `panels.py` |
@@ -42,7 +43,7 @@ To make a new color scheme, copy a file in `themes/` and build with its name. A 
 | `atlas` | School atlas: green plains rising to brown and white |
 | `dark` | Night: black terrain, deep blue lake, the modern city as lights |
 | `satellite` | Pale desert, olive mountains, ink-blue lake (after the Uureg Nuur photo) |
-| `lithograph` | Sepia hills, lilac-gray water (after the old map in `moodboard/`) |
+| `lithograph` | Sepia hills, lilac-gray water (after `moodboard/basin_antique_relief_map.png`) |
 | `percolation` | Gold, rust and crimson, bright blue water (after the percolation pictures) |
 
 `prepare.py` keeps what it downloaded. To fetch something again, delete its file in `data/` and rerun it.
@@ -62,10 +63,10 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 - **Endorheic basin**: terrain inside the watershed is lit, everything outside is faded. The divide is computed from elevation data, with the artificial drainage cuts (Nochistongo, Tequixquiac) plugged. Result: 9,577 km², and the plugs change it by less than 0.1%.
 - **Mountains**: a ring of named summits with elevations, plus range names, so it reads as a basin.
 - **Altepetl**: towns as dots colored by group. Only the three Triple Alliance partners (Tenochtitlan, Texcoco, Tlacopan) get borders, drawn across the lake. Azcapotzalco, the earlier Tepanec capital, gets a full-size circle too. Tepoztlan is outside the basin but on the sheet.
-- **Modern city**: stipple where land is built up; the Ciudad de México border, with a light edge so it stands apart from the older borders; Reforma, Insurgentes, Tlalpan and México-Tacuba; parks as green shapes (Chapultepec by section, Alameda, Parque México, Viveros, Bosque de Tlalpan, Desierto de los Leones, Cerro de la Estrella, and the protected chinampa zone of Xochimilco), with the UNAM campus shaded the same way; the airport outline; dots for the Zócalo, the Museo Nacional de Antropología (MNA), Villa Olímpica, Pachuca and the Desierto de los Leones ex convento.
+- **Modern city**: stipple where land is built up; the Ciudad de México border, with a light edge so it stands apart from the older borders; Reforma, Insurgentes, Tlalpan and México-Tacuba; parks as green shapes (Chapultepec by section, Alameda, Parque México, Viveros, Bosque de Tlalpan, Desierto de los Leones, Cerro de la Estrella, and the protected chinampa zone of Xochimilco), with the UNAM campus shaded the same way; the airport outline; dots for the Zócalo, the Estadio Azteca, the Museo Nacional de Antropología (MNA), Villa Olímpica, Pachuca and the Desierto de los Leones ex convento.
 - **Legibility rule**: 1519 town names are upright, modern names are italic in their own color. Towns with a well-known and really different modern name have it in parentheses, such as Tlacopan (Tacuba).
-- **Avenues and markets**: avenues are dotted lines traced along the middle of the real streets. Four markets are marked: La Merced, Jamaica, La Nueva Viga and the Central de Abasto. Jamaica and La Merced were fed by the Canal de la Viga; the other two opened in the 1980s and 1990s.
-- **Tenochtitlan inset**, bottom right: the 1519 plan at its true position. The only modern things on it are the Alameda, two museums (MUNAL and Bellas Artes) and three markets (La Merced, San Juan Pugibet and Jamaica). The three main causeways (Tlacopan, Tepeyacac, Iztapalapan) are shown only here, because on the main map they run under today's streets.
+- **Avenues and markets**: avenues are dotted lines traced along the middle of the real streets. Four markets are marked: La Merced, Jamaica, La Nueva Viga and the Central de Abasto, which is shaded at its real size. Jamaica and La Merced were fed by the Canal de la Viga; the other two opened in the 1980s and 1990s.
+- **Tenochtitlan inset**, bottom right: the 1519 plan at its true position. The only modern things on it are the Alameda, two museums (MUNAL and Bellas Artes) and five markets (La Merced, La Lagunilla, Tepito, San Juan Pugibet and Jamaica). The first three show their real buildings; Tepito also has a lighter area that shows roughly where its street market spreads, between Peralvillo, Rivero, Avenida del Trabajo and Eje 1 Norte (44 hectares, an approximation from those streets; the Granaditas shoe market is just south of it). The three main causeways (Tlacopan, Tepeyacac, Iztapalapan) are shown only here, because on the main map they run under today's streets.
 - **Cross-section**, bottom left: Las Cruces at its highest point (Muñeco), Tenochtitlan, Iztaccíhuatl. Vertical exaggeration 4x. The lake surface is level with its shores.
 - **Before and after**, top right: the lake in 1519, the city in 2021, and the population of each.
 - Aqueducts are left out on purpose, as too much information.
@@ -75,14 +76,14 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 | Layer | Source |
 |---|---|
 | Relief, divide, rivers, cross-section | Copernicus GLO-30 elevation data |
-| Lakes, Nezahualcóyotl dike | `moodboard/Div_territorial_1519_cuenca_de_mexico.svg` |
-| City plan, Ahuítzotl dike | `moodboard/CD_MEXICO_EN_1519.svg`, recolored |
+| Lakes, Nezahualcóyotl dike | `moodboard/basin_1519_altepetl_borders.svg` |
+| City plan, Ahuítzotl dike | `moodboard/tenochtitlan_1519_city_plan.svg`, recolored |
 | Town positions | OpenStreetMap lookups of ruins, churches and town centers; some entered by hand |
 | Town groups | [Santamarina on Cuauhtitlan](https://www.academia.edu/30507257/Carlos_Santamarina_2016_Cuauhtitlan_entre_dos_imperios_pdf), [Villa Cordova on Huitzilopochco](https://revistas.inah.gob.mx/index.php/arqueologia/article/download/5823/6669), [Secretaría de Cultura on Tepoztlan](https://sic.gob.mx/ficha.php?table=zona_arqueologica&table_id=182) |
 | Causeways | The source plan of the inset |
 | Northern and eastern towns | [Conclusions of a UNAM study on Zempoala, Epazoyuca and Tetliztaca](https://archivos.juridicas.unam.mx/www/bjv/libros/14/6707/9.pdf), [their 1580 maps](http://www.bdmx.mx/documento/mapas-relaciones-geograficas-cempoala-epazoyuca-tetliztaca), [UNAM thesis on Tepeapulco](https://ru.dgb.unam.mx/server/api/core/bitstreams/6a9ae375-03ec-40ff-8e9e-3f65410e6fdc/content), [Tecoaque](https://es.wikipedia.org/wiki/Tecoaque) |
 | Markets | Positions from OpenStreetMap |
-| Triple Alliance borders | `moodboard/Div_territorial_1519_cuenca_de_mexico.svg` |
+| Triple Alliance borders | `moodboard/basin_1519_altepetl_borders.svg` |
 | Modern city | ESA WorldCover 2021 |
 | Population, 1519 | 1 to 1.5 million: Sanders and Gibson, from [McCaa's table](https://users.pop.umn.edu/%7Ermccaa/mxpoprev/table2.htm) |
 | Population, 2021 | About 22 million: 2020 census, and Conagua's figure for the basin |
@@ -90,13 +91,30 @@ To run the checks without pushing, run `./pre-push`. To push without them, use `
 
 Printing or sharing the map needs credit lines for these, which aren't on it yet.
 
+### Moodboard
+
+Names go place, period, content. The original names are kept here because they help find the authors for the credits.
+
+| File in `moodboard/` | What it is | Original name |
+|---|---|---|
+| `basin_1519_altepetl_borders.svg` | Lakes, towns, dike and altepetl borders. **Traced**: lakes, Nezahualcóyotl dike, Triple Alliance borders | `Div_territorial_1519_cuenca_de_mexico.svg` |
+| `tenochtitlan_1519_city_plan.svg` | Plan of Tenochtitlan and Tlatelolco. **Traced**: the inset | `CD_MEXICO_EN_1519.svg` |
+| `basin_1519_lakes_and_towns.svg` | The same base map as the first one, in English and without borders | `Basin_of_Mexico_1519_map-en.svg` |
+| `tenochtitlan_1519_causeways_and_canals.jpg` | Causeways, canals, aqueducts and the dike around the city | `tenochtitlan_engineering.jpg` |
+| `basin_antique_relief_map.png` | Old hand-drawn relief map; the model for the `lithograph` theme | `old_timey_map.png` |
+| `basin_lakes_on_relief.png` | The old lakes over shaded relief and modern roads | `valle_topo.png` |
+| `basin_modern_valleys_and_peaks.svg` | Valleys, ranges and peaks of the basin today; source of the name "Peñón del Rosario" | `Valle_de_Mexico_xxi.svg` |
+| `basin_modern_satellite.png` | Google satellite view, from an INEGI page | `google_satellite_inegi.png` |
+| `uureg_nuur_satellite.jpg` | Uureg Nuur, a lake in Mongolia; the model for the `satellite` theme | `Uureg_Nuur.jpg` |
+| `percolation*.png` | Own sketches; the model for the `percolation` theme | |
+
 ## Known uncertainties
 
 What was checked in January 2027, mostly against articles and summaries found online, not the standard works (Gibson, Carrasco, González Aparicio):
 
 - **Town groups**: the eight groups follow Gibson's list, plus the Otomi north. Cuauhtitlan, Tultitlan and Tepotzotlan were Tepanec towns under Tlacopan, though Cuauhtitlan also had Chichimec roots and a pro-Mexica faction. Ecatepec had rulers of Mexica lineage. Culhuacan, Iztapalapan, Mexicaltzinco and Huitzilopochco were the four Culhua lordships. Tepoztlan was Xochimilca, like other towns in northeast Morelos.
 - **Milpa Alta**: the city government gives its old name as Malacachtepec Momoxco. Some chroniclers place it under Xochimilco, so it has that color ([Losada](https://www.redalyc.org/pdf/421/42119508.pdf)).
-- **Causeways**: the inset shows the three main ones. The smaller ones to Azcapotzalco and Tenayuca in the source plan are left out. Exact routes, and where the southern one forked, are still debated.
+- **Causeways**: the inset shows the three main ones, as dotted lines like the main streets inside the city. The source plan ends the Tlacopan one about 500 m before the edge of the inset; the rest is a straight continuation, while today's street bends further north there. The smaller ones to Azcapotzalco and Tenayuca in the source plan are left out. Exact routes, and where the southern one forked, are still debated.
 - **North and east**: Tepepulco (with Apan and Tlalanapan) belonged to Acolhuacan. Cempoala and Epazoyucan were altepetl that paid tribute to Tenochtitlan, and Epazoyucan to Texcoco as well, so marking them Acolhua is a simplification. Tizayucan and Temazcalapan are on the Acolhuacan page of the Matrícula de Tributos, which was only read in a search summary. Zultepec was an Acolhua town. Pachuca was settled before the conquest, but no source for an altepetl there turned up, so it is marked as a modern place.
 - **Positions**: the hand-entered Azcapotzalco, Iztapalapan, Mixcoac, Acolman, Tultitlan, Tlalmanalco and Pachuca are within 1 km of Wikipedia's coordinates. Cuauhtitlan wasn't checked.
 - **Populations**: see Sources. McCaa's comparison table gives 1 to 1.2 million (Sanders), 1.5 million (Gibson) and 1.3 to 2.7 million (Whitmore).
@@ -110,7 +128,7 @@ Other limits:
 - Alameda and Parque México are drawn about 90 m larger on each side so they can be seen.
 - The lake's depth in the cross-section is only for show. It was a few meters deep, too thin to draw at that scale.
 - The Triple Alliance borders are schematic in the source, and stop where its sheet ends: in the west for Tenochtitlan and Tlacopan, in the east for Texcoco. The source also puts Azcapotzalco, a Tepanec town, inside Tenochtitlan's area.
-- "Peñón del Rosario" is unnamed in OpenStreetMap ("El Monumento"). The name comes from `moodboard/Valle_de_Mexico_xxi.svg` and its rough position there.
+- "Peñón del Rosario" is unnamed in OpenStreetMap ("El Monumento"). The name comes from `moodboard/basin_modern_valleys_and_peaks.svg` and its rough position there.
 - Rivers are computed from modern terrain, so on the plains they may not match the 1519 courses. The Apan plain in the east has small closed basins of its own, which the map draws as if they overflowed toward the lakes.
 - The city plan fits modern control points within 50 m, but its landmarks are only as good as the source.
 - The lake map was fitted to real coordinates by matching its relief image to the elevation data. Half of its shoreline then falls between 2,235 and 2,241 m on modern ground, which has sunk in places since 1519.

@@ -32,6 +32,8 @@ from places import (
 )
 
 SMALL_PARKS = ("Alameda", "Parque México")  # drawn larger than life, on top of the roads
+SHADED_MARKETS = ("Central de Abasto",)  # big enough to show their real outline
+INSET_SHADED_MARKETS = ("La Merced", "La Lagunilla", "Tepito")
 DOT_TILE_MM = 25
 TRACE_CELL_M = 20
 
@@ -161,17 +163,30 @@ def draw_altepetl(scene: Scene) -> None:
     canvas.end()
 
 
+def outline_mm(theme: Theme, width_mm: float) -> float:
+    """Width of the light edge around a symbol, after the symbol_outline setting."""
+    return round(width_mm * theme["labels"]["symbol_outline"], 2)
+
+
+def draw_area(canvas: Canvas, theme: Theme, area: BaseGeometry, kind: str, k: float = 1) -> None:
+    """A modern place shaded at true size. The kind, park or market, is also the name of its color in the theme."""
+    style = theme["modern_city"]
+    edge: Attrs = {"stroke": style["casing"], "stroke_width": round(0.45 * k, 2)}
+    canvas.shape(area, fill=style[kind], fill_opacity=style[f"{kind}_opacity"], **edge)
+
+
 def draw_parks(scene: Scene) -> None:
-    """The larger parks and the airport, at true size."""
+    """The larger parks, the Central de Abasto and the airport, at true size."""
     canvas, style = scene.canvas, scene.theme["modern_city"]
     canvas.group("parks-and-airport")
     for name, geometry in scene.layers["modern_places"].items():
         if name == "AICM":
             edge: Attrs = {"stroke": style["border"], "stroke_width": 0.35 * scene.k}
             canvas.shape(shape(geometry), fill=style["border"], fill_opacity=0.22, **edge)
-        elif name not in SMALL_PARKS:
-            edge = {"stroke": style["casing"], "stroke_width": 0.45 * scene.k}
-            canvas.shape(shape(geometry), fill=style["park"], fill_opacity=style["park_opacity"], **edge)
+        elif name in SHADED_MARKETS:
+            draw_area(canvas, scene.theme, shape(geometry), "market", scene.k)
+        elif name not in (*SMALL_PARKS, *INSET_SHADED_MARKETS):
+            draw_area(canvas, scene.theme, shape(geometry), "park", scene.k)
     canvas.end()
 
 
@@ -292,7 +307,11 @@ def draw_peaks(scene: Scene) -> None:
         # A small mountain: lit left face, dark right face, snow on the highest
         base, tip = y + r * 0.8, y - r
         left_side = f"M{x - r:.2f} {base:.2f}L{x:.2f} {tip:.2f}L"
-        edge: Attrs = {"stroke": style["halo"], "stroke_width": 0.5 * k, "stroke_linejoin": "round"}
+        edge: Attrs = {
+            "stroke": style["halo"],
+            "stroke_width": outline_mm(scene.theme, 0.5 * k),
+            "stroke_linejoin": "round",
+        }
         fill = style["fill"] if peak.major else style["minor_fill"]
         canvas.path(f"{left_side}{x + r:.2f} {base:.2f}Z", fill=fill, **edge)
         lit = f"{left_side}{x + r * 0.15:.2f} {y:.2f}L{x - r * 0.1:.2f} {base:.2f}Z"
@@ -322,7 +341,7 @@ def draw_towns(scene: Scene) -> None:
         x, y = canvas.lonlat(town.lon, town.lat)
         r, size = {1: (3.6 * k, 8.4 * k), 2: (2.4 * k, 5.9 * k), 3: (1.7 * k, 4.7 * k)}[town.rank]
         color = scene.theme["groups"][town.group]
-        canvas.circle(x, y, r, fill=color, stroke=style["ring"], stroke_width=round(r * 0.3, 2))
+        canvas.circle(x, y, r, fill=color, stroke=style["ring"], stroke_width=outline_mm(scene.theme, r * 0.3))
         dx, dy, anchor = label_offset(town.side, r * 1.5, size, lines=2 if town.modern else 1)
         x, y = x + dx, y + dy + town.drop_mm * k
         text: Attrs = {"text_anchor": anchor, "font_family": scene.theme["labels"]["font"]}
@@ -352,7 +371,7 @@ def draw_modern_places(scene: Scene) -> None:
             leader = f"M{x:.2f} {y:.2f}L{label_x:.2f} {label_y - 3.4 * k:.2f}"
             canvas.path(leader, stroke=color, stroke_width=0.4 * k)
         if place.dot:
-            canvas.circle(x, y, 0.9 * k, fill=color, stroke=halo, stroke_width=0.3 * k)
+            canvas.circle(x, y, 0.9 * k, fill=color, stroke=halo, stroke_width=outline_mm(scene.theme, 0.3 * k))
         for i, line in enumerate(place.name.split("\n")):
             canvas.text(
                 label_x, label_y + i * 4.6 * k, line, 4.7 * k, halo, text_anchor=place.anchor, fill=color, **font
@@ -362,7 +381,11 @@ def draw_modern_places(scene: Scene) -> None:
 
 def draw_market(canvas: Canvas, theme: Theme, x: float, y: float, k: float) -> None:
     half_mm = 1.7 * k
-    edge: Attrs = {"stroke": theme["towns"]["ring"], "stroke_width": round(0.7 * k, 2), "stroke_linejoin": "round"}
+    edge: Attrs = {
+        "stroke": theme["towns"]["ring"],
+        "stroke_width": outline_mm(theme, 0.7 * k),
+        "stroke_linejoin": "round",
+    }
     canvas.rect(x - half_mm, y - half_mm, half_mm * 2, half_mm * 2, fill=theme["modern_city"]["market"], **edge)
 
 
@@ -372,7 +395,8 @@ def draw_markets(scene: Scene) -> None:
     canvas.group("markets")
     for place in MARKETS:
         x, y = canvas.lonlat(place.lon, place.lat)
-        draw_market(canvas, theme, x, y, k)
+        if place.name not in SHADED_MARKETS:
+            draw_market(canvas, theme, x, y, k)
         text: Attrs = font | {"text_anchor": place.anchor, "fill": theme["modern_city"]["border"]}
         canvas.text(x + place.dx_mm * k, y + place.dy_mm * k, place.name, 5.6 * k, theme["towns"]["halo"], **text)
     canvas.end()
