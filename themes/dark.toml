@@ -1,0 +1,46 @@
+# Look of the map. Copy this file, change anything, then: uv run build.py --theme <name>
+
+[relief]
+ramp = [[0.0, "#0b0c0d"], [0.35, "#2b2d2f"], [0.6, "#55585a"], [0.82, "#a3a5a4"], [1.0, "#f4f3ee"]]
+outside = "#0a0b0c"       # land outside the basin fades toward this
+outside_fade = 0.72       # 0 = no fade, 1 = solid
+elevation_light = 0.46    # how much brighter high ground gets
+plains_shade = 0.17       # darken flat ground (negative = lighten)
+high_peaks_show = 0.75    # how much ground above 3,500 m escapes the outside fade
+exaggeration = 2.6        # vertical exaggeration of the shading
+
+[lakes]
+fill = "#4fb3d9"
+shore = "#c9efff"
+shore_mm = 0.35
+ripple = "#0f5f85"        # lines echoing the shore
+ripple_mm = 0.28
+ripple_count = 7
+ripple_step_m = 260
+
+[divide]
+color = "#f2c230"
+width_mm = 0.9
+glow_mm = 4.0
+glow_opacity = 0.16
+
+[contours]
+show = true
+step_m = 250
+color = "#ffffff"
+width_mm = 0.12
+opacity = 0.22
+
+[peaks]
+fill = "#f2c230"
+minor_fill = "#d9d6cc"
+text = "#ffffff"
+halo = "#0b0c0d"
+show_minor = true
+
+[labels]
+font = "Avenir Next, Helvetica Neue, Arial, sans-serif"
+water_font = "Baskerville, Georgia, serif"
+water = "#06364b"
+range = "#e9e4d6"
+range_opacity = 0.85
