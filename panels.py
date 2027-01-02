@@ -257,6 +257,12 @@ def draw_inset(scene: Scene) -> None:
     canvas.rect(left, top, width, height, fill=theme["lakes"]["fill"])
     draw_ground(canvas, theme)
     draw_commerce(canvas, theme)
+    canvas.layer("modern_places")
+    canvas.tip("place:Nonoalco-Tlatelolco")
+    tlatelolco = shape(scene.layers["modern_places"]["Nonoalco-Tlatelolco"])
+    canvas.shape(tlatelolco, fill=style["modern"], fill_opacity=0.25, stroke=style["modern"], stroke_width=0.4)
+    canvas.end()
+    canvas.end()
     draw_buildings(canvas, theme)
 
     alameda = shape(scene.layers["modern_places"]["Alameda"])
@@ -292,6 +298,9 @@ def draw_inset(scene: Scene) -> None:
     canvas.layer("modern_places")
     canvas.tip("place:Alameda")
     canvas.text(x - 7, y + 5.2, "Alameda", 5, halo, 0, **modern_text)
+    canvas.end()
+    canvas.tip("place:Nonoalco-Tlatelolco")
+    canvas.text(left + 90.5, top + 46.3, "Tlatelolco hoy", 5, halo, 13, **modern_text)
     canvas.end()
     canvas.end()
     causeway_text: Attrs = {"font_family": water, "font_style": "italic", "font_weight": 700, "text_anchor": "middle"}
@@ -621,7 +630,7 @@ def draw_title(scene: Scene) -> None:
 
     def aqueduct_key(y: float) -> None:
         for stroke, width_mm in aqueduct_strokes(theme):
-            line_key(stroke, width_mm)(y)
+            line_key(stroke, width_mm * works["map_causeway_mm"] / works["inset_causeway_mm"])(y)
 
     def altepetl_key(y: float) -> None:
         for i, name in enumerate(GROUP_BY_ALTEPETL):

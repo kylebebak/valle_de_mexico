@@ -42,6 +42,7 @@ ENGLISH_BY_SPANISH: dict[str, str] = {
     "Calzada de Tlacopan": "Causeway to Tlacopan",
     "Calzada de Tenayuca": "Causeway to Tenayuca",
     "agua dulce": "fresh water",
+    "Tlatelolco hoy": "Tlatelolco today",
     "agua salobre": "brackish water",
     "Albarradón de Ahuítzotl": "Dike of Ahuítzotl",
     "Recinto ceremonial": "Ceremonial precinct",

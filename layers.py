@@ -33,6 +33,7 @@ from places import (
     TOWNS,
 )
 
+HOUSING = ("Nonoalco-Tlatelolco", "Villa Olímpica")
 SMALL_PARKS = ("Alameda", "Parque México")  # drawn on top of the roads, which would hide them
 SHADED_MARKETS = ("Central de Abasto",)  # big enough to show their real outline
 INSET_SHADED_MARKETS = ("La Merced", "Jamaica", "La Lagunilla", "Tepito")
@@ -203,7 +204,7 @@ def draw_parks(scene: Scene) -> None:
     canvas.group("parks-and-airport")
     for name, geometry in scene.layers["modern_places"].items():
         canvas.tip(f"place:{name}")
-        if name == "AICM":
+        if name in ("AICM", *HOUSING):
             edge: Attrs = {"stroke": style["border"], "stroke_width": 0.35 * scene.k}
             canvas.shape(shape(geometry), fill=style["border"], fill_opacity=0.22, **edge)
         elif name in SHADED_MARKETS:
@@ -305,8 +306,10 @@ def draw_aqueduct_beside(canvas: Canvas, theme: Theme, causeway_mm: float, k: fl
 
 
 def draw_aqueduct(scene: Scene) -> None:
-    """Off in print, like the causeways."""
-    draw_aqueduct_beside(scene.canvas, scene.theme, scene.theme["waterworks"]["map_causeway_mm"], scene.k)
+    """Off in print, like the causeways. Thinner than in the inset, as they are."""
+    works = scene.theme["waterworks"]
+    k = works["map_causeway_mm"] / works["inset_causeway_mm"]
+    draw_aqueduct_beside(scene.canvas, scene.theme, works["inset_causeway_mm"], scene.k * k)
 
 
 def draw_lake_labels(scene: Scene) -> None:

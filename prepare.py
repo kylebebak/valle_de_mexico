@@ -134,6 +134,9 @@ QUERY_BY_FILE: dict[str, str] = {
         way["landuse"]["name"="Central de Abasto de la Ciudad de México"](19.35,-99.12,19.39,-99.07);
         way["amenity"="marketplace"]["name"~"Merced$|Lagunilla|Tepito$"](19.42,-99.14,19.45,-99.11);
         way["name"~"^Mercado de (Flores )?Jamaica$"](19.40,-99.13,19.42,-99.11);
+        rel["boundary"="administrative"]["name"="Nonoalco Tlatelolco"](19.44,-99.16,19.47,-99.12);
+        way["place"]["name"="Unidad Habitacional Villa Olímpica"](19.28,-99.21,19.32,-99.17);
+        rel["leisure"]["name"~"^Centro Deportivo .Villa Olímpica"](19.28,-99.21,19.32,-99.17);
         way["amenity"]["name"="Universidad Nacional Autónoma de México"](19.30,-99.21,19.34,-99.16);
         way["aeroway"="aerodrome"]["name"~"Ciudad de México"](19.40,-99.11,19.46,-99.04););""",
 }
@@ -297,7 +300,7 @@ def read_dike() -> LineString:
 
 
 def read_modern_places() -> dict[str, GeoJson]:
-    """Chapultepec by section, seven more parks, the UNAM campus, markets and the airport, as areas."""
+    """Parks, the UNAM campus, markets, two housing complexes and the airport, as areas."""
     area_by_name: dict[str, BaseGeometry] = {}
     for element in json.loads((MODERN / "places.json").read_text())["elements"]:
         rings = [element] if "geometry" in element else element["members"]
@@ -327,6 +330,14 @@ def read_modern_places() -> dict[str, GeoJson]:
         **{
             market: unary_union([area_by_name[name] for name in names]) for market, names in BUILDINGS_BY_MARKET.items()
         },
+        "Nonoalco-Tlatelolco": area_by_name["Nonoalco Tlatelolco"],
+        # The apartments and the sports center next to them, which are mapped apart
+        "Villa Olímpica": unary_union(
+            [area_by_name[n] for n in ("Unidad Habitacional Villa Olímpica", 'Centro Deportivo "Villa Olímpica"')]
+        )
+        .buffer(40, join_style="mitre")
+        .buffer(-40, join_style="mitre")
+        .simplify(30),
         "AICM": area_by_name["Aeropuerto Internacional de la Ciudad de México"],
     }
     print("modern places, hectares:", {name: round(area.area / 1e4) for name, area in result.items()})
