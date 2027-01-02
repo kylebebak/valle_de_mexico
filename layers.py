@@ -292,6 +292,23 @@ def draw_causeways(scene: Scene) -> None:
         canvas.end()
 
 
+def draw_aqueduct_beside(canvas: Canvas, theme: Theme, causeway_mm: float, k: float = 1) -> None:
+    """The aqueduct of Chapultepec: water with a dark edge, next to a causeway this wide."""
+    style = theme["waterworks"]
+    width_mm = style["aqueduct_mm"] + 2 * style["aqueduct_edge_mm"]
+    distance_mm = (causeway_mm / 2 + 0.25 + width_mm / 2) * k
+    line = cityplan.aqueduct(distance_mm / canvas.frame.mm_per_m)
+    canvas.tip("aqueduct")
+    canvas.line(line, style["aqueduct_edge"], width_mm * k)
+    canvas.line(line, style["aqueduct"], style["aqueduct_mm"] * k)
+    canvas.end()
+
+
+def draw_aqueduct(scene: Scene) -> None:
+    """Off in print, like the causeways."""
+    draw_aqueduct_beside(scene.canvas, scene.theme, scene.theme["waterworks"]["map_causeway_mm"], scene.k)
+
+
 def draw_lake_labels(scene: Scene) -> None:
     style = scene.theme["labels"]
     font: Attrs = {"font_family": style["water_font"], "font_style": "italic", "font_weight": 600}

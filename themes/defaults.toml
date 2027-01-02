@@ -11,6 +11,7 @@ modern_city = true
 cdmx_border = true
 waterworks = true         # the dike
 causeways = false         # on the main map; the inset always has them
+aqueduct = false          # the same
 city = true               # the real outline of Tenochtitlan on the main map
 lake_labels = true
 range_labels = true
@@ -110,10 +111,15 @@ park_opacity = 0.75
 
 [waterworks]
 causeway = "#5b2416"
-causeway_mm = 1.2         # dot size, in the inset
-causeway_gap_mm = 2.2
+inset_causeway_mm = 1.0
+inset_street_mm = 0.6     # main streets inside the city
+inset_casing_mm = 0.4     # light edge on each side
 map_causeway_mm = 1.1     # on the main map, if they're switched on
 map_causeway_casing_mm = 2.1
+aqueduct = "#a9eef4"
+aqueduct_edge = "#0b3a48"
+aqueduct_mm = 0.7
+aqueduct_edge_mm = 0.25   # on each side
 dike = "#2a1410"
 dike_mm = 1.1
 city = "#f6e3b8"

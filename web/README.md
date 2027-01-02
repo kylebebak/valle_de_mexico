@@ -13,7 +13,7 @@ The map is drawn by the same Python code as the print. `export_web.py` writes ea
 - **Speed**: while the map moves, the painted SVG is only shifted and scaled. It's painted again, sharp, when it stops. See `src/view.ts`.
 - **Lettering**: Avenir Next and Baskerville where the system has them (Apple), and Nunito Sans and Baskervville elsewhere.
 - **The URL** keeps colors, language, hidden layers and position, so a view can be shared. The browser also remembers all but the position, in local storage, for the next visit to the plain address. A shared link goes first, and doesn't replace what's remembered unless the visitor changes something.
-- **Causeways** are only on the web version of the main map, and start switched off, because today's avenues run along them. In print, they're in the inset; `causeways = true` in `themes/defaults.toml` adds them.
+- **Causeways and the aqueduct** are only on the web version of the main map, and on at first, while the built-up area, the city border and the avenues are off (`OFF_AT_FIRST` in `src/texts.ts`). In print, they're in the inset; `causeways = true` and `aqueduct = true` in `themes/defaults.toml` add them.
 - **Hosting**: Cloudflare serves the page and the map files from the same address. They're all plain files in `dist/`.
 - **Download** saves what's on screen as an SVG: whole sheet, sharp mountains, same colors, layers and language, with the credits in a strip at the bottom.
 
@@ -53,5 +53,5 @@ npm run deploy   # build + publish to Cloudflare (needs `npx wrangler login` onc
 - [ ] 3. Try it on real phones, and on Windows or Android for the substitute fonts
 - [ ] 4. Read the tips and translations once more. Some facts in the tips are general knowledge that wasn't checked against the sources in the main README, such as dates
 - [x] 5. License for the published map: CC BY-SA 4.0, because the base map of the lakes is share-alike
-- [ ] 6. Publish at its own address, and link to it from the main README
+- [x] 6. Publish at [valle-de-mexico.kylebebak.workers.dev](https://valle-de-mexico.kylebebak.workers.dev), and link to it from the main README
 - [ ] Maybe: a print-ready PDF for each color scheme. They're about 13 MB each

@@ -49,8 +49,11 @@ function readChoices(): Choices {
   }
 }
 
+let panelBeforeFullScreen: boolean | undefined;
+
 function saveChoices(): void {
-  const { theme, language, off, panelOpen } = state;
+  const { theme, language, off } = state;
+  const panelOpen = panelBeforeFullScreen ?? state.panelOpen;
   const choices: Choices = { theme, language, off: [...off], panelOpen: NARROW.matches ? saved.panelOpen : panelOpen };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(choices));
@@ -167,6 +170,38 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<H
   return node;
 }
 
+const ICONS = {
+  zoomIn: "M8 3v10M3 8h10",
+  zoomOut: "M3 8h10",
+  wholeMap: "M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5v10.5", // a folded map
+  fullScreen: "M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4",
+  leaveFullScreen: "M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4",
+};
+
+function toggleFullScreen(): void {
+  const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  change.catch(console.error);
+}
+
+/** Full screen starts with only the map; the options are still one click away, and come back afterwards. */
+document.addEventListener("fullscreenchange", () => {
+  const wasWhole = view.showsWholeSheet;
+  if (document.fullscreenElement) {
+    panelBeforeFullScreen = state.panelOpen;
+    state.panelOpen = false;
+  } else {
+    state.panelOpen = panelBeforeFullScreen ?? state.panelOpen;
+    panelBeforeFullScreen = undefined;
+  }
+  drawControls();
+  if (wasWhole) view.fitSheet(false);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.fullscreenEnabled && !about.open) toggleFullScreen();
+});
+
 function drawControls(): void {
   const { language } = state;
   document.documentElement.lang = language;
@@ -271,14 +306,19 @@ function drawControls(): void {
   close.ariaLabel = say("close");
   about.prepend(close);
 
+  const isFull = document.fullscreenElement !== null;
   const zoomButtons: [string, string, () => void][] = [
-    ["+", say("zoomIn"), () => view.zoomBy(1.6)],
-    ["−", say("zoomOut"), () => view.zoomBy(1 / 1.6)],
-    ["⤢", say("wholeMap"), () => view.fitSheet()],
+    [ICONS.zoomIn, say("zoomIn"), () => view.zoomBy(1.6)],
+    [ICONS.zoomOut, say("zoomOut"), () => view.zoomBy(1 / 1.6)],
+    [ICONS.wholeMap, say("wholeMap"), () => view.fitSheet()],
   ];
+  // iPhones don't have it
+  if (document.fullscreenEnabled) {
+    zoomButtons.push([isFull ? ICONS.leaveFullScreen : ICONS.fullScreen, say(isFull ? "leaveFullScreen" : "fullScreen"), toggleFullScreen]);
+  }
   $("zoom").replaceChildren(
-    ...zoomButtons.map(([sign, label, onclick]) => {
-      const button = element("button", { type: "button", textContent: sign, title: label, onclick });
+    ...zoomButtons.map(([icon, label, onclick]) => {
+      const button = element("button", { type: "button", innerHTML: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${icon}"/></svg>`, title: label, onclick });
       button.ariaLabel = label;
       return button;
     }),

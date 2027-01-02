@@ -30,6 +30,7 @@ export const LAYER_GROUPS: { name: Text; switches: LayerSwitch[] }[] = [
       { id: "altepetl", layers: ["altepetl"], name: t("Límites de altépetl", "Altepetl borders"), tip: "altepetl" },
       { id: "dike", layers: ["waterworks"], name: t("Albarradón", "Dike"), tip: "dike" },
       { id: "causeways", layers: ["causeways"], name: t("Calzadas", "Causeways"), tip: "layer:causeways" },
+      { id: "aqueduct", layers: ["aqueduct"], name: t("Acueducto", "Aqueduct"), tip: "aqueduct" },
     ],
   },
   {
@@ -53,8 +54,8 @@ export const LAYER_GROUPS: { name: Text; switches: LayerSwitch[] }[] = [
   },
 ];
 
-/** The causeways run under the avenues of today, so it's one or the other. */
-export const OFF_AT_FIRST = ["causeways"];
+/** A first visit shows the lakes and the causeways clearly. The modern city is one click away. */
+export const OFF_AT_FIRST = ["built", "cdmx", "avenues"];
 
 export const PANEL_LINKS: { box: string; name: Text }[] = [
   { box: "sheet", name: t("Todo el mapa", "The whole map") },
@@ -76,7 +77,9 @@ export const UI = {
   failed: t("No se pudo cargar el mapa.", "The map couldn't be loaded."),
   zoomIn: t("Acercar", "Zoom in"),
   zoomOut: t("Alejar", "Zoom out"),
-  wholeMap: t("Ver todo el mapa", "See the whole map"),
+  wholeMap: t("Ver todo el mapa (0)", "See the whole map (0)"),
+  fullScreen: t("Pantalla completa (F)", "Full screen (F)"),
+  leaveFullScreen: t("Salir de pantalla completa (F)", "Leave full screen (F)"),
 };
 
 export const CREDIT_LINE =

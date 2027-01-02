@@ -45,13 +45,11 @@ def fit() -> tuple[complex, complex]:
 # Smaller gaps between blocks are filled in: on the main map they're specks, all outline and no water
 MIN_POND_M2 = 10_000
 
-# Main roads and causeways, along the middle of the bands in the plan (UTM meters). The plan also has thin lines for
-# smaller causeways to Azcapotzalco and Tenayuca, which are left out.
-CAUSEWAY_NAMES = ("Tlacopan", "Tepeyacac", "Iztapalapan")  # the first three; the rest are streets inside the city
-CAUSEWAYS: list[LineString] = [
-    # Tlacopan: along the plan inside the city, then along today's street, which bends toward Tacuba. The plan goes
-    # straight on and stops before the edge of the inset.
-    LineString(
+# Causeways, from the city to the far shore (UTM meters). Inside the city they go along the middle of the bands in the
+# plan. Beyond it they follow today's streets, where those run close to the plan or the lake map.
+CAUSEWAY_BY_NAME: dict[str, LineString] = {
+    # Along today's street, which bends toward Tacuba. The plan goes straight on, and calls it Calzada de Tacuba.
+    "Tlacopan": LineString(
         [
             (485_844, 2_149_013),
             (485_291, 2_149_084),
@@ -64,34 +62,6 @@ CAUSEWAYS: list[LineString] = [
             (482_750, 2_149_852),
             (482_600, 2_149_926),
             (482_450, 2_150_019),
-            (482_300, 2_150_111),
-        ]
-    ),
-    LineString(  # Tepeyacac
-        [
-            (485_858, 2_149_002),
-            (485_976, 2_149_797),
-            (485_984, 2_149_835),
-            (486_460, 2_150_980),
-            (486_499, 2_151_280),
-            (486_830, 2_152_296),
-        ]
-    ),
-    LineString([(486_132, 2_148_712), (485_739, 2_145_981)]),  # Iztapalapan
-    LineString([(485_291, 2_149_088), (485_516, 2_150_630)]),
-    LineString([(485_404, 2_149_073), (485_629, 2_150_614)]),
-    LineString([(486_198, 2_149_176), (486_280, 2_149_746)]),
-    LineString([(486_416, 2_148_912), (487_656, 2_148_733)]),
-]
-
-
-# The same causeways all the way to the far shore, for the main map. They follow today's streets where those run where
-# the lake map has a causeway: México-Tacuba, Misterios, Tlalpan and Ermita Iztapalapa. The branch to Coyoacán goes
-# straight between towns, and the two at Cuitláhuac come from the lake map (path8156).
-CAUSEWAY_BY_NAME: dict[str, LineString] = {
-    "Tlacopan": LineString(
-        [
-            *CAUSEWAYS[0].coords[:-1],
             (482_100, 2_150_343),
             (481_800, 2_150_792),
             (481_500, 2_151_007),
@@ -101,10 +71,50 @@ CAUSEWAY_BY_NAME: dict[str, LineString] = {
             (479_984, 2_151_229),
         ]
     ),
-    "Tepeyacac": LineString([*CAUSEWAYS[1].coords[:-1], (486_750, 2_152_300), (487_604, 2_154_700)]),
-    "Iztapalapan": LineString(
+    # From Tlatelolco, along Ricardo Flores Magón, which used to be Calzada de Nonoalco. Prem's map has it there too.
+    # The plan, which calls it Calzada de Tlacopan, has it up to 300 m further north, and stops at Nonoalco.
+    "Tlacopan norte": LineString(
         [
-            *CAUSEWAYS[2].coords,
+            (485_510, 2_150_603),
+            (485_200, 2_150_745),
+            (484_800, 2_150_868),
+            (484_400, 2_151_000),
+            (484_000, 2_151_083),
+            (483_200, 2_151_208),
+            (482_800, 2_151_272),
+            (482_300, 2_151_400),
+            (480_900, 2_151_472),
+        ]
+    ),
+    # From Tlatelolco, along Calzada Vallejo
+    "Tenayuca": LineString(
+        [
+            (485_506, 2_150_865),
+            (484_877, 2_152_526),
+            (484_753, 2_153_000),
+            (484_183, 2_154_600),
+            (483_614, 2_156_200),
+            (483_019, 2_157_800),
+            (482_790, 2_158_400),
+            (482_610, 2_158_700),
+            (482_375, 2_159_725),
+        ]
+    ),
+    "Tepeyacac": LineString(  # along Misterios
+        [
+            (485_858, 2_149_002),
+            (485_976, 2_149_797),
+            (485_984, 2_149_835),
+            (486_460, 2_150_980),
+            (486_499, 2_151_280),
+            (486_750, 2_152_300),
+            (487_604, 2_154_700),
+        ]
+    ),
+    "Iztapalapan": LineString(  # along Tlalpan and Ermita Iztapalapa
+        [
+            (486_132, 2_148_712),
+            (485_739, 2_145_981),
             (485_597, 2_145_000),
             (485_450, 2_144_000),
             (485_305, 2_143_000),
@@ -118,10 +128,69 @@ CAUSEWAY_BY_NAME: dict[str, LineString] = {
             (490_233, 2_140_476),
         ]
     ),
-    "Coyoacán": LineString([(484_960, 2_140_668), (484_372, 2_140_115), (482_817, 2_139_475)]),
+    "Coyoacán": LineString([(484_960, 2_140_668), (484_372, 2_140_115), (482_817, 2_139_475)]),  # between towns
+    # From the lake map (path8156)
     "Cuitláhuac norte": LineString([(499_475, 2_131_555), (498_613, 2_132_661)]),
     "Cuitláhuac sur": LineString([(499_338, 2_130_017), (498_266, 2_128_623)]),
 }
+
+# The aqueduct, from where it turns to the east tip of Chapultepec hill: along Circuito Interior, which used to be
+# Calzada de la Verónica. From the turn to the city it runs beside the Tlacopan causeway, on the south side, as in the
+# plan.
+AQUEDUCT_TURN_X_M = 482_600
+AQUEDUCT_TO_SPRINGS_M: list[tuple[float, float]] = [
+    (482_418, 2_149_564),
+    (482_303, 2_149_286),
+    (482_206, 2_149_110),
+    (481_960, 2_148_730),
+    (481_755, 2_148_370),
+    (481_570, 2_148_060),
+    (481_400, 2_147_780),
+    (481_330, 2_147_620),
+    (481_180, 2_147_500),
+]
+# The main streets inside the city, for the inset
+MAIN_STREETS: list[LineString] = [
+    LineString([(485_291, 2_149_088), (485_516, 2_150_630)]),
+    LineString([(485_404, 2_149_073), (485_629, 2_150_614)]),
+    LineString([(486_198, 2_149_176), (486_280, 2_149_746)]),
+    LineString([(486_416, 2_148_912), (487_656, 2_148_733)]),
+]
+
+
+# The center of today, for the inset: simplified from the outlines in OpenStreetMap, which have every buttress and leave
+# out the courtyards of the palace. The notch in the palace is the Museo Nacional de las Culturas.
+# The Zócalo goes from front to front of the buildings around it, and to the fence of the cathedral. OpenStreetMap only
+# has the paved middle, without the streets.
+ZOCALO = Polygon([(485_915, 2_148_825), (486_149, 2_148_791), (486_127, 2_148_594), (485_893, 2_148_627)])
+BUILDING_BY_NAME: dict[str, Polygon] = {
+    "Catedral": Polygon(
+        [
+            (485_992, 2_148_835),
+            (486_003, 2_148_915),
+            (485_987, 2_148_917),
+            (485_994, 2_148_967),
+            (486_072, 2_148_956),
+            (486_054, 2_148_827),
+        ]
+    ),
+    "Palacio Nacional": Polygon(
+        [
+            (486_128, 2_148_604),
+            (486_151, 2_148_804),
+            (486_276, 2_148_787),
+            (486_266, 2_148_698),
+            (486_343, 2_148_691),
+            (486_331, 2_148_585),
+        ]
+    ),
+}
+
+
+def aqueduct(distance_m: float) -> LineString:
+    """The aqueduct, this far from the middle of the causeway, so that both can be seen."""
+    beside = LineString([p for p in CAUSEWAY_BY_NAME["Tlacopan"].coords if p[0] >= AQUEDUCT_TURN_X_M])
+    return LineString([*beside.offset_curve(distance_m, join_style="mitre").coords, *AQUEDUCT_TO_SPRINGS_M])
 
 
 def to_utm(x_px: float, y_px: float) -> tuple[float, float]:

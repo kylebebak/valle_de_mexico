@@ -51,6 +51,10 @@ export class MapView {
     return Math.min(area.width / this.sheet.widthMm, area.height / this.sheet.heightMm);
   }
 
+  get showsWholeSheet(): boolean {
+    return this.view.scale <= this.fitScale * 1.05;
+  }
+
   get dragging(): boolean {
     return this.pointers.size > 0 && this.travelPx > CLICK_SLOP_PX;
   }
@@ -228,13 +232,15 @@ export class MapView {
       e.preventDefault();
       action[e.key]();
     });
-    // Keep the same place in the middle
-    let size = { width: innerWidth, height: innerHeight };
+    // Keep the same place in the middle, or the whole sheet if that's what was there
+    let size = { width: innerWidth, height: innerHeight, fitScale: this.fitScale };
     addEventListener("resize", () => {
       const { view } = this;
       const [dx, dy] = [(innerWidth - size.width) / 2, (innerHeight - size.height) / 2];
-      size = { width: innerWidth, height: innerHeight };
-      this.moveTo({ ...view, x: view.x + dx, y: view.y + dy });
+      const wasWhole = view.scale <= size.fitScale * 1.05;
+      size = { width: innerWidth, height: innerHeight, fitScale: this.fitScale };
+      if (wasWhole) this.fitSheet(false);
+      else this.moveTo({ ...view, x: view.x + dx, y: view.y + dy });
     });
   }
 }

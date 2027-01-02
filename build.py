@@ -42,6 +42,7 @@ MAP_LAYERS: list[tuple[str, Callable[[Scene], None]]] = [
     ("cdmx_border", layers.draw_cdmx_border),
     ("waterworks", layers.draw_waterworks),
     ("causeways", layers.draw_causeways),
+    ("aqueduct", layers.draw_aqueduct),
     ("lake_labels", layers.draw_lake_labels),
     ("range_labels", layers.draw_range_labels),
     ("altepetl", layers.draw_altepetl_labels),

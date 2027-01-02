@@ -2,7 +2,9 @@
 
 import json
 from collections.abc import Callable
+from functools import cache
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, shape
@@ -13,13 +15,22 @@ import cityplan
 import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
-from layers import INSET_SHADED_MARKETS, Scene, altepetl_color, draw_area, draw_built_dots, draw_market, outline_mm
+from layers import (
+    INSET_SHADED_MARKETS,
+    Scene,
+    altepetl_color,
+    draw_aqueduct_beside,
+    draw_area,
+    draw_built_dots,
+    draw_market,
+    outline_mm,
+)
 from places import COMMERCE_BY_MARKET, GROUP_BY_ALTEPETL, INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TOWNS
 
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
 BEFORE_AFTER_BOX = Box(804.0, 16.0, 180.0, 113.0)
-TITLE_BOX = Box(18.0, 18.0, 340.0, 190.0)
+TITLE_BOX = Box(18.0, 18.0, 340.0, 235.0)
 
 # Text sizes shared by the panels; the legend is larger
 NAME_MM = 7.0
@@ -61,31 +72,41 @@ LANDMARKS: list[str] = [
     "Tianguis de Tlatelolco",
     "Recinto de Tlatelolco",
 ]
-# Number -> position in the plan SVG
-PX_BY_NUMBER: dict[int, tuple[float, float]] = {
-    1: (3094, 3340),
-    2: (3200, 3760),
-    3: (3400, 3500),
-    4: (3228, 3575),
-    5: (2764, 3368),
-    6: (2903, 3517),
-    7: (3040, 3545),
-    8: (2905, 3684),
-    9: (2360, 3350),
-    10: (2445, 3860),
-    11: (3560, 4250),
-    12: (2960, 4400),
-    13: (3215, 4655),
-    14: (2755, 3140),
-    15: (3180, 2640),
-    16: (4610, 3228),
-    17: (2205, 1868),
-    18: (3500, 1872),
-    19: (3500, 1735),
-    20: (2420, 1862),
-    21: (2628, 1608),
-    22: (2436, 1610),
-    23: (2190, 1640),
+
+
+class Landmark(NamedTuple):
+    """Centers of the drawing and of its number, in pixels of the plan SVG."""
+
+    drawing_px: tuple[float, float]
+    number_px: tuple[float, float]
+
+
+# The numbers go beside the drawings, so as not to hide them. Those of 2, 7 and 22 go on the plazas, which are empty,
+# and that of 4 on the drawing, as there's no room around it.
+LANDMARK_BY_NUMBER: dict[int, Landmark] = {
+    1: Landmark((3112, 3282), (3403, 3097)),
+    2: Landmark((3224, 3776), (3224, 3776)),
+    3: Landmark((3404, 3501), (3414, 3631)),
+    4: Landmark((3225, 3543), (3232, 3577)),
+    5: Landmark((2768, 3365), (2676, 3378)),
+    6: Landmark((2912, 3510), (2816, 3514)),
+    7: Landmark((3040, 3539), (3039, 3502)),
+    8: Landmark((2914, 3678), (2797, 3695)),
+    9: Landmark((2235, 3338), (2364, 3338)),
+    10: Landmark((2449, 3858), (2590, 3840)),
+    11: Landmark((3570, 4247), (3695, 4229)),
+    12: Landmark((3031, 4382), (2923, 4402)),
+    13: Landmark((3208, 4669), (3356, 4654)),
+    14: Landmark((2751, 3129), (2620, 3131)),
+    15: Landmark((3180, 2635), (3302, 2620)),
+    16: Landmark((4610, 3228), (4610, 3228)),  # the landing at the end of the street
+    17: Landmark((2205, 1866), (2085, 1872)),
+    18: Landmark((3427, 1868), (3477, 1972)),
+    19: Landmark((3422, 1735), (3296, 1749)),
+    20: Landmark((2425, 1860), (2540, 1858)),
+    21: Landmark((2628, 1603), (2747, 1580)),
+    22: Landmark((2440, 1612), (2440, 1612)),
+    23: Landmark((2188, 1612), (2079, 1441)),
 }
 BARRIOS: list[tuple[str, float, float, str]] = [
     ("MOYOTLAN", 2450, 4250, "barrio_tenochtitlan"),
@@ -96,9 +117,12 @@ BARRIOS: list[tuple[str, float, float, str]] = [
     ("TLATELOLCO", 2270, 2110, "barrio_tlatelolco"),
 ]
 
-# The three main causeways: where to, text, then millimeters from the inset's top left corner, then angle
+# Where to, text, then millimeters from the inset's top left corner, then angle
 CAUSEWAY_LABELS: list[tuple[str, str, float, float, float]] = [
     ("Tlacopan", "Calzada de Tlacopan", 34, 100.5, 23),
+    ("Tlacopan norte", "Calzada de", 16.5, 47, 11),
+    ("Tlacopan norte", "Tlacopan", 15.5, 53, 11),
+    ("Tenayuca", "Calzada de Tenayuca", 131, 7.5, 0),
     ("Tepeyacac", "Calzada de", 169.5, 27.5, -73),
     ("Tepeyacac", "Tepeyacac", 175.4, 29.3, -73),
     ("Iztapalapan", "Calzada de", 138.8, 211.9, -80),
@@ -158,16 +182,34 @@ def draw_commerce(canvas: Canvas, theme: Theme) -> None:
     canvas.end()
 
 
+@cache
+def number_by_shape() -> dict[int, int]:
+    """Which landmark each drawing in the plan belongs to, by position in the plan: the one it's in, or the nearest."""
+    center_by_number = {n: Point(cityplan.to_utm(*mark.drawing_px)) for n, mark in LANDMARK_BY_NUMBER.items()}
+    shapes = {i: item.geometry for i, item in enumerate(cityplan.read_plan()) if item.layer.startswith("CC MEX")}
+    result: dict[int, int] = {}
+    for i, geometry in shapes.items():
+        middle = geometry.representative_point()
+        outer = max((g for g in shapes.values() if g.covers(middle)), key=lambda g: g.area, default=geometry)
+        result[i] = min(
+            center_by_number,
+            key=lambda n: (outer.distance(center_by_number[n]), outer.centroid.distance(center_by_number[n])),
+        )
+    return result
+
+
 def draw_buildings(canvas: Canvas, theme: Theme) -> None:
     style = theme["inset"]
-    for item in cityplan.read_plan():
+    for i, item in enumerate(cityplan.read_plan()):
         red = item.fill in ("#d7221c", "#d72a1c")
         pale = item.fill in ("#ffffff", "#b8ebea", "#bde1df", "#bfe3e1", "#b9e9e8")
         if item.layer.startswith("CC MEX") and item.fill:
             fill = style["temple"] if red else style["market"] if pale else style["stone"]
             if item.fill in ("#a46e0e", "#ac7d11"):
                 fill = style["compound"]
+            canvas.tip(f"landmark:{number_by_shape()[i]}")
             canvas.shape(item.geometry, fill=fill, stroke=style["compound_edge"], stroke_width=0.12)
+            canvas.end()
 
 
 def draw_dike_and_causeways(canvas: Canvas, theme: Theme) -> None:
@@ -177,12 +219,23 @@ def draw_dike_and_causeways(canvas: Canvas, theme: Theme) -> None:
             canvas.tip("dike_ahuitzotl")
             canvas.line(item.geometry, works["dike"], 1.0)
             canvas.end()
-    dots = f"0 {works['causeway_gap_mm']}"
-    for i, line in enumerate(cityplan.CAUSEWAYS):
-        name = cityplan.CAUSEWAY_NAMES[i] if i < len(cityplan.CAUSEWAY_NAMES) else ""
-        canvas.tip(f"causeway:{name}" if name else "causeway")
-        canvas.line(line, works["causeway"], works["causeway_mm"], stroke_dasharray=dots)
-        canvas.end()
+    causeways = [(f"causeway:{name}", line) for name, line in cityplan.CAUSEWAY_BY_NAME.items()]
+    streets = [("causeway", line) for line in cityplan.MAIN_STREETS]
+    for lines, width_mm in ((streets, works["inset_street_mm"]), (causeways, works["inset_causeway_mm"])):
+        casing_mm = width_mm + 2 * works["inset_casing_mm"]
+        canvas.line(unary_union([line for _, line in lines]), theme["modern_city"]["casing"], casing_mm)
+        for tip, line in lines:
+            canvas.tip(tip)
+            canvas.line(line, works["causeway"], width_mm)
+            canvas.end()
+    draw_aqueduct_beside(canvas, theme, works["inset_causeway_mm"])
+
+
+def aqueduct_strokes(theme: Theme) -> list[tuple[str, float]]:
+    """Color and width of its edge and its water, for the legends."""
+    works = theme["waterworks"]
+    edge_mm = works["aqueduct_mm"] + 2 * works["aqueduct_edge_mm"]
+    return [(works["aqueduct_edge"], edge_mm), (works["aqueduct"], works["aqueduct_mm"])]
 
 
 def draw_inset(scene: Scene) -> None:
@@ -210,8 +263,17 @@ def draw_inset(scene: Scene) -> None:
     canvas.tip("place:Alameda")
     draw_area(canvas, theme, alameda, "park")
     canvas.end()
+    canvas.tip("place:Zócalo")
+    draw_area(canvas, theme, cityplan.ZOCALO, "park")
+    canvas.end()
     canvas.end()
     draw_dike_and_causeways(canvas, theme)
+    canvas.layer("modern_places")
+    for name, building in cityplan.BUILDING_BY_NAME.items():
+        canvas.tip(f"place:{name}")
+        canvas.shape(building, fill=style["modern"], fill_opacity=0.4, stroke=style["modern"], stroke_width=0.4)
+        canvas.end()
+    canvas.end()
     canvas.layer("markets")
     for name in INSET_SHADED_MARKETS:
         canvas.tip(f"place:{name}")
@@ -237,6 +299,18 @@ def draw_inset(scene: Scene) -> None:
         canvas.tip(f"causeway:{name}")
         canvas.text(left + x_mm, top + y_mm, text_part, DETAIL_MM, halo, angle_deg, **causeway_text)
         canvas.end()
+    canvas.tip("aqueduct")
+    for x_mm, y_mm, text_part in ((24, 109.5, "Acueducto de"), (21.5, 115.3, "Chapultepec")):
+        canvas.text(
+            left + x_mm,
+            top + y_mm,
+            text_part,
+            DETAIL_MM,
+            None,
+            23,
+            **(causeway_text | {"fill": theme["labels"]["water"]}),
+        )
+    canvas.end()
     canvas.layer("modern_places")
     for place in INSET_PLACES:
         x, y = canvas.lonlat(place.lon, place.lat)
@@ -244,7 +318,8 @@ def draw_inset(scene: Scene) -> None:
         end_y = label_y + 0.6 if place.dy_mm < 0 else label_y - 4
         canvas.tip(f"place:{place.name}")
         canvas.path(f"M{x:.2f} {y:.2f}L{label_x:.2f} {end_y:.2f}", stroke=style["modern"], stroke_width=0.4)
-        canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=outline_mm(theme, 0.4))
+        if place.dot:
+            canvas.circle(x, y, 1.1, fill=style["modern"], stroke=halo, stroke_width=outline_mm(theme, 0.4))
         for i, line in enumerate(place.name.split("\n")):
             text = modern_text | {"text_anchor": place.anchor}
             canvas.text(label_x, label_y + i * 5, line, 5, halo, 0, **text)
@@ -276,12 +351,12 @@ def draw_inset(scene: Scene) -> None:
             fill=style[color],
         )
         canvas.end()
-    for number, (x_px, y_px) in PX_BY_NUMBER.items():
-        x, y = canvas.xy(*cityplan.to_utm(x_px, y_px))
+    for number, landmark in LANDMARK_BY_NUMBER.items():
+        x, y = canvas.xy(*cityplan.to_utm(*landmark.number_px))
         canvas.tip(f"landmark:{number}")
         canvas.text(
             x,
-            y + 1.3,
+            y + 1.8,  # half the height of a digit
             str(number),
             5,
             halo,
@@ -336,11 +411,11 @@ def draw_inset(scene: Scene) -> None:
     note = "Parque, mercados y lugares de hoy"
     canvas.text(left + 24, top_box + 18, note, DETAIL_MM, font_family=font, fill=style["modern"])
     works = theme["waterworks"]
-    key_dots: Attrs = {"stroke_linecap": "round", "stroke_dasharray": f"0 {works['causeway_gap_mm']}"}
-    canvas.path(
-        f"M{left + 5} {top_box + 23.1}h15.4", stroke=works["causeway"], stroke_width=works["causeway_mm"], **key_dots
-    )
+    canvas.path(f"M{left + 5} {top_box + 23.1}h15.4", stroke=works["causeway"], stroke_width=works["inset_causeway_mm"])
     canvas.text(left + 24, top_box + 25.2, "Calzada", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
+    for color, width_mm in aqueduct_strokes(theme):
+        canvas.path(f"M{left + 60} {top_box + 23.1}h15.4", stroke=color, stroke_width=width_mm, stroke_linecap="round")
+    canvas.text(left + 79, top_box + 25.2, "Acueducto", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
     bar_mm = 1000 * frame.mm_per_m
     canvas.rect(left + 6, top_box - 7, bar_mm, 1.2, fill=theme["labels"]["water"])
     canvas.text(
@@ -507,7 +582,8 @@ def draw_title(scene: Scene) -> None:
     subtitle = "La cuenca, antes (1519) y ahora"
     canvas.text(left + 1, top + 40, subtitle, 11, halo, font_family=serif, font_style="italic", fill=color)
 
-    y0, row_mm, size = top + 60, 11.4, 8
+    # The causeways and the aqueduct add two rows
+    y0, row_mm, size = top + 60, 10.4 if theme["layers"]["causeways"] else 11.4, 8
     label: Attrs = {"font_family": font, "fill": color}
     heading: Attrs = label | {"font_weight": 700, "letter_spacing": 0.5}
     canvas.text(left + 1, y0, "POBLACIONES POR ETNIA", 6.6, halo, **heading)
@@ -540,6 +616,14 @@ def draw_title(scene: Scene) -> None:
         line_key(modern["casing"], modern["avenue_casing_mm"])(y)
         line_key(modern["avenue"], modern["avenue_mm"])(y)
 
+    def causeway_key(y: float) -> None:
+        line_key(modern["casing"], works["map_causeway_casing_mm"])(y)
+        line_key(works["causeway"], works["map_causeway_mm"])(y)
+
+    def aqueduct_key(y: float) -> None:
+        for stroke, width_mm in aqueduct_strokes(theme):
+            line_key(stroke, width_mm)(y)
+
     def altepetl_key(y: float) -> None:
         for i, name in enumerate(GROUP_BY_ALTEPETL):
             line_key(altepetl_color(theme, name), theme["altepetl"]["line_mm"] * 1.4)(y + (i - 1.5) * 2)
@@ -562,6 +646,8 @@ def draw_title(scene: Scene) -> None:
         ("divide", "Límite de la cuenca", line_key(theme["divide"]["color"], theme["divide"]["width_mm"])),
         ("altepetl", "Límite de altépetl (solo algunos)", altepetl_key),
         ("dike", "Albarradón de Nezahualcóyotl", line_key(works["dike"], works["dike_mm"], "2.4 1.6")),
+        *([("layer:causeways", "Calzada", causeway_key)] if theme["layers"]["causeways"] else []),
+        *([("aqueduct", "Acueducto de Chapultepec", aqueduct_key)] if theme["layers"]["aqueduct"] else []),
         ("river", "Río o arroyo", line_key(theme["rivers"]["color"], 0.8)),
         ("built", "Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
         ("cdmx", "Límite de la Ciudad de México hoy", border_key),

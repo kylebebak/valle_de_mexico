@@ -33,10 +33,10 @@ const ABOUT: Record<Language, string> = {
     <h2>Cómo leerlo</h2>
     <ul>
       <li><b>Letras derechas: 1519.</b> El color de cada población es su pueblo. Los nombres de los lagos y de los altépetl también son de 1519, aunque van en cursiva.</li>
-      <li><b>Cursivas: hoy.</b> Parques, mercados, avenidas y otros lugares para ubicarse. Los puntitos son la zona construida.</li>
+      <li><b>Cursivas: hoy.</b> Parques, mercados, avenidas y otros lugares para ubicarse. Para ver qué tan grande es la ciudad, prende «Zona construida» en las opciones.</li>
       <li><b>Abajo a la derecha</b> está la ciudad de Tenochtitlan, mucho más de cerca.</li>
       <li>Pasa el cursor sobre casi cualquier cosa, también en la leyenda, para saber qué es. En el teléfono, tócala.</li>
-      <li>Para ver solo 1519, quita «Hoy» en las opciones.</li>
+      <li>Para ver solo 1519, quita todo lo de «Hoy».</li>
     </ul>
     <h2>Qué tan exacto es</h2>
     <p>Las montañas, las calles y la ciudad de hoy salen de datos medidos. Lo de 1519 es una reconstrucción: las orillas de los lagos, los límites y el plano de la ciudad vienen de otros mapas, y las fuentes no siempre coinciden. Las fuentes y las dudas están en <a href="${REPO}">el repositorio</a>, con el código.</p>
@@ -48,10 +48,10 @@ const ABOUT: Record<Language, string> = {
     <h2>How to read it</h2>
     <ul>
       <li><b>Upright letters: 1519.</b> The color of a town is its people. The names of lakes and altepetl are also from 1519, though in italics.</li>
-      <li><b>Italics: today.</b> Parks, markets and other places to help you find your way. The small dots are the built-up area.</li>
+      <li><b>Italics: today.</b> Parks, markets and other places to help you find your way. To see how big the city is, switch on "Built-up area" in the options.</li>
       <li><b>Bottom right</b> is the city of Tenochtitlan, much closer up.</li>
       <li>Point at almost anything, also in the legend, to see what it is. On a phone, tap it.</li>
-      <li>To see only 1519, switch off "Today" in the options.</li>
+      <li>To see only 1519, switch off everything under "Today".</li>
     </ul>
     <h2>How accurate it is</h2>
     <p>The mountains, the streets and today's city come from measured data. What's from 1519 is a reconstruction: the shores of the lakes, the borders and the plan of the city come from other maps, and the sources don't always agree. The sources and the doubts are in <a href="${REPO}">the repository</a>, with the code.</p>

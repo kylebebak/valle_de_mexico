@@ -27,7 +27,7 @@ def export(theme_name: str) -> None:
         image = relief.relief_image(scene.dem_soft, scene.soft_cell_m, scene.basin, FRAME, theme["relief"])
         image.save(WEB_MAP / f"{theme_name}{suffix}.webp", quality=quality, method=4)
     theme["layers"]["relief"] = False  # the page puts the image behind the SVG
-    theme["layers"]["causeways"] = True  # starts switched off in the page
+    theme["layers"]["causeways"] = theme["layers"]["aqueduct"] = True
     (WEB_MAP / f"{theme_name}.svg").write_text(
         draw(theme, high_res_mountains=False).svg(FRAME.width_mm, FRAME.height_mm)
     )

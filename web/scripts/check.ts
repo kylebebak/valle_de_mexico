@@ -101,6 +101,9 @@ async function drive(name: string, type: BrowserType, url: string): Promise<void
   await page.screenshot({ path: `out/${name}-tip.png` });
   expect((await page.locator('#stage text[data-es="Valle de México"]').textContent()) === "Valley of Mexico", `${name}: title in English`);
 
+  expect(!(await page.locator("#modern-city").isVisible()) && (await page.locator("#modern-places").isVisible()), `${name}: layers of a first visit`);
+  await page.getByLabel("Today", { exact: true }).check(); // the first click turns on the whole group
+  expect(await page.locator("#modern-city").isVisible(), `${name}: stippling on`);
   await page.getByLabel("Today", { exact: true }).uncheck();
   expect(!(await page.locator("#modern-city").isVisible()), `${name}: stippling hidden`);
   expect(/off=[a-z,]*built/.test(page.url()), `${name}: layers in the URL`);
@@ -122,6 +125,21 @@ async function drive(name: string, type: BrowserType, url: string): Promise<void
   await loaded();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `out/${name}-shared.png` });
+  // Full screen, with the key and back: only the map, then the options again
+  await page.goto(url);
+  await loaded();
+  if (await page.evaluate(() => document.fullscreenEnabled)) {
+    const isFull = () => page.evaluate(() => [document.fullscreenElement !== null, document.querySelector("#panel")!.classList.contains("closed")].join());
+    await page.keyboard.press("f");
+    await page.waitForFunction(() => document.fullscreenElement !== null);
+    await page.waitForTimeout(300);
+    expect((await isFull()) === "true,true", `${name}: full screen shows only the map`);
+    await page.screenshot({ path: `out/${name}-full-screen.png` });
+    await page.locator("#zoom button").last().click();
+    await page.waitForFunction(() => document.fullscreenElement === null);
+    await page.waitForTimeout(300);
+    expect((await isFull()) === "false,false", `${name}: options back after full screen`);
+  } else console.log(`${name}: no full screen here, not checked`);
   // The plain address remembers what was chosen; a shared link doesn't get mixed up with it
   const shownNow = () => page.evaluate(() => [document.querySelector("#stage image")!.getAttribute("href"), getComputedStyle(document.querySelector("#modern-city")!.parentElement!).display]);
   await page.goto(url);
