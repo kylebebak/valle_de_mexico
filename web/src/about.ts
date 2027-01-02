@@ -61,4 +61,6 @@ const ABOUT: Record<Language, string> = {
     <p>You can use and adapt the map with credit and under the same license: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`,
 };
 
-export const aboutHtml = (language: Language): string => ABOUT[language] + CREDITS[language] + ELEVATION_CREDIT;
+/** Links open in a new tab, so nobody loses their place on the map. */
+export const aboutHtml = (language: Language): string =>
+  (ABOUT[language] + CREDITS[language] + ELEVATION_CREDIT).replaceAll("<a ", '<a target="_blank" rel="noopener" ');
