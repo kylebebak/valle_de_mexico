@@ -64,8 +64,8 @@ const ENTRY_BY_KEY: Record<string, Entry> = {
 
   // Small panels
   section: e(t("Corte del terreno", "Cross-section"), "De la Sierra de las Cruces al Iztaccíhuatl, pasando por Tenochtitlan. Las alturas están exageradas 4 veces. El lago tenía pocos metros de profundidad: aquí se ve más hondo de lo que era.", "From the Sierra de las Cruces to Iztaccíhuatl, through Tenochtitlan. Heights are exaggerated 4 times. The lake was only a few meters deep: it looks deeper here than it was."),
-  "year:1519": e("1519", "Las estimaciones de población van de 1 a 2.7 millones; estas son las más citadas.", "Population estimates range from 1 to 2.7 million; these are the usual ones."),
-  "year:2021": e("2021", "La línea marca los lagos de 1519. El agua que queda tiene el color completo. La población es la de la zona metropolitana.", "The line marks the lakes of 1519. The water that's left has the full color. The population is that of the metropolitan area."),
+  "year:1519": e("1519", "Las estimaciones de población van de 1 a 2.7 millones; el rango más citado es de 1 a 1.5 millones.", "Population estimates range from 1 to 2.7 million; 1 to 1.5 million is the most commonly cited range."),
+  "year:2021": e("2021", "La línea marca los lagos de 1519. Casi todos los lagos fueron drenados entre 1607 y principios del siglo XX. La población es la de la zona metropolitana.", "The line marks the lakes of 1519. Almost all of the lake water was drained between 1607 and the early 20th century. The population is that of the metropolitan area."),
 
   // Borders
   "altepetl:tenochtitlan": e("México-Tenochtitlan", "Altépetl mexica, parte de la Triple Alianza. Límite esquemático.", "Mexica altepetl, part of the Triple Alliance. Schematic border."),
