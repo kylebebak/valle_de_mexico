@@ -19,9 +19,7 @@ ENGLISH_BY_SPANISH: dict[str, str] = {
     "Zona construida (2021)": "Built-up area (2021)",
     "Límite de la Ciudad de México hoy": "Mexico City border today",
     "Avenida de hoy": "Avenue today",
-    "Parque de hoy": "Park today",
-    "Mercado de hoy": "Market today",
-    "Lugar de hoy": "Place today",
+    "Parque, mercado o lugar de hoy": "Park, market or place today",
     "Nombre de hoy": "Name today",
     # Water and land
     "Cuenca de México": "Basin of Mexico",
@@ -36,7 +34,6 @@ ENGLISH_BY_SPANISH: dict[str, str] = {
     "Exageración vertical: 4×": "Vertical exaggeration: 4×",
     # Tenochtitlan inset
     "México-Tenochtitlan y Tlatelolco": "Tenochtitlan and Tlatelolco",
-    "Parque, mercados y lugares de hoy": "Park, markets and places today",
     "Calzada": "Causeway",
     "Acueducto": "Aqueduct",
     "Acueducto de": "Aqueduct of",

@@ -12,7 +12,7 @@ The map is drawn by the same Python code as the print. `export_web.py` writes ea
 - **Tips**: groups with `data-tip` say what they are, and `src/tips.ts` has the texts. They're short on purpose: a full name, and a line only when it adds something. The switches and the legend have them too, which is how the map explains itself. Most peaks have none, because their name and height are already on the map.
 - **Speed**: while the map moves, the painted SVG is only shifted and scaled. It's painted again, sharp, when it stops. See `src/view.ts`.
 - **Lettering**: Avenir Next and Baskerville where the system has them (Apple), and Nunito Sans and Baskervville elsewhere.
-- **The URL** keeps colors, language, hidden layers and position, so a view can be shared. The browser also remembers all but the position, in local storage, for the next visit to the plain address. A shared link goes first, and doesn't replace what's remembered unless the visitor changes something.
+- **The URL** keeps colors, language, hidden layers and position, so a view can be shared. Nothing is stored in the browser: the plain address always opens with the defaults.
 - **Causeways and the aqueduct** are only on the web version of the main map, and on at first, while the built-up area, the city border and the avenues are off (`OFF_AT_FIRST` in `src/texts.ts`). In print, they're in the inset; `causeways = true` and `aqueduct = true` in `themes/defaults.toml` add them.
 - **Hosting**: Cloudflare serves the page and the map files from the same address. They're all plain files in `dist/`.
 - **Download** saves what's on screen as an SVG: whole sheet, sharp mountains, same colors, layers and language, with the credits in a strip at the bottom.

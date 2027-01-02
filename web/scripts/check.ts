@@ -140,16 +140,24 @@ async function drive(name: string, type: BrowserType, url: string): Promise<void
     await page.waitForTimeout(300);
     expect((await isFull()) === "false,false", `${name}: options back after full screen`);
   } else console.log(`${name}: no full screen here, not checked`);
-  // The plain address remembers what was chosen; a shared link doesn't get mixed up with it
+  // The plain address starts over, whatever was chosen before; a link shows what it says
   const shownNow = () => page.evaluate(() => [document.querySelector("#stage image")!.getAttribute("href"), getComputedStyle(document.querySelector("#modern-city")!.parentElement!).display]);
   await page.goto(url);
   await loaded();
-  const remembered = await shownNow();
-  expect(remembered[0]!.includes("dark") && remembered[1] === "none" && (await page.title()) === "Valley of Mexico", `${name}: choices remembered`);
+  const plain = await shownNow();
+  expect(plain[0]!.includes("codex") && plain[1] === "none" && (await page.title()) === "Valle de México", `${name}: plain address starts over`);
   await page.goto(`${url}?colors=paper&off=rivers`);
   await loaded();
   const fromLink = await shownNow();
-  expect(fromLink[0]!.includes("paper") && fromLink[1] !== "none", `${name}: shared link first`);
+  expect(fromLink[0]!.includes("paper") && fromLink[1] !== "none", `${name}: link shows its own view`);
+  // Reset opens the plain address, from a link that's different in everything
+  await page.goto(`${url}?colors=dark&lang=en&off=rivers&at=300,600,4`);
+  await loaded();
+  await page.getByRole("button", { name: "Reset options" }).click();
+  await page.waitForFunction(() => document.title === "Valle de México");
+  await loaded();
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("colors") === "codex" && params.get("off") === "built,cdmx,avenues" && !params.has("at"), `${name}: reset`);
   await browser.close();
 }
 

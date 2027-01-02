@@ -27,6 +27,7 @@ from layers import (
 )
 from places import COMMERCE_BY_MARKET, GROUP_BY_ALTEPETL, INSET_MARKETS, INSET_PLACES, NAME_BY_GROUP, SECTION, TOWNS
 
+TODAY_NOTE = "Parque, mercado o lugar de hoy"
 INSET_BOX = Box(740.0, 606.0, 242.0, 258.0)
 SECTION_BOX = Box(18.0, 862.0, 300.0, 70.0)
 BEFORE_AFTER_BOX = Box(804.0, 16.0, 180.0, 113.0)
@@ -400,22 +401,21 @@ def draw_inset(scene: Scene) -> None:
     )
     canvas.rect(
         left + 4,
-        top_box + 13.9,
+        top_box + 21.1,
         5,
         3.8,
         fill=theme["modern_city"]["park"],
         fill_opacity=theme["modern_city"]["park_opacity"],
     )
-    draw_market(canvas, theme, left + 13.5, top_box + 15.8, 1)
-    canvas.circle(left + 19.5, top_box + 15.8, 1.1, fill=style["modern"])
-    note = "Parque, mercados y lugares de hoy"
-    canvas.text(left + 24, top_box + 18, note, DETAIL_MM, font_family=font, fill=style["modern"])
+    draw_market(canvas, theme, left + 13.5, top_box + 23.0, 1)
+    canvas.circle(left + 19.5, top_box + 23.0, 1.1, fill=style["modern"])
+    canvas.text(left + 24, top_box + 25.2, TODAY_NOTE, DETAIL_MM, font_family=font, fill=style["modern"])
     works = theme["waterworks"]
-    canvas.path(f"M{left + 5} {top_box + 23.1}h15.4", stroke=works["causeway"], stroke_width=works["inset_causeway_mm"])
-    canvas.text(left + 24, top_box + 25.2, "Calzada", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
+    canvas.path(f"M{left + 5} {top_box + 15.9}h15.4", stroke=works["causeway"], stroke_width=works["inset_causeway_mm"])
+    canvas.text(left + 24, top_box + 18, "Calzada", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
     for color, width_mm in aqueduct_strokes(theme):
-        canvas.path(f"M{left + 60} {top_box + 23.1}h15.4", stroke=color, stroke_width=width_mm, stroke_linecap="round")
-    canvas.text(left + 79, top_box + 25.2, "Acueducto", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
+        canvas.path(f"M{left + 60} {top_box + 15.9}h15.4", stroke=color, stroke_width=width_mm, stroke_linecap="round")
+    canvas.text(left + 79, top_box + 18, "Acueducto", DETAIL_MM, font_family=font, fill=theme["panels"]["text"])
     bar_mm = 1000 * frame.mm_per_m
     canvas.rect(left + 6, top_box - 7, bar_mm, 1.2, fill=theme["labels"]["water"])
     canvas.text(
@@ -580,10 +580,9 @@ def draw_title(scene: Scene) -> None:
     canvas, color = sheet_canvas(sheet), style["sheet_text"]
     canvas.text(left, top + 25, "Valle de México", 34, halo, font_family=serif, font_weight=700, fill=color)
     subtitle = "La cuenca, antes (1519) y ahora"
-    canvas.text(left + 1, top + 40, subtitle, 11, halo, font_family=serif, font_style="italic", fill=color)
+    canvas.text(left + 1, top + 43, subtitle, 16, halo, font_family=serif, font_style="italic", fill=color)
 
-    # The causeways and the aqueduct add two rows
-    y0, row_mm, size = top + 60, 10.4 if theme["layers"]["causeways"] else 11.4, 8
+    y0, row_mm, size = top + 62, 11.4, 8
     label: Attrs = {"font_family": font, "fill": color}
     heading: Attrs = label | {"font_weight": 700, "letter_spacing": 0.5}
     canvas.text(left + 1, y0, "POBLACIONES POR ETNIA", 6.6, halo, **heading)
@@ -628,14 +627,18 @@ def draw_title(scene: Scene) -> None:
         for i, name in enumerate(GROUP_BY_ALTEPETL):
             line_key(altepetl_color(theme, name), theme["altepetl"]["line_mm"] * 1.4)(y + (i - 1.5) * 2)
 
-    def park_key(y: float) -> None:
+    def today_key(y: float) -> None:
         edge: Attrs = {"stroke": modern["casing"], "stroke_width": 0.45}
-        canvas.rect(x0 + 2.5, y - 2.8, 13, 5.6, fill=modern["park"], fill_opacity=modern["park_opacity"], **edge)
-
-    def place_key(y: float) -> None:
-        canvas.circle(
-            x0 + 9, y, 1.5, fill=modern["border"], stroke=theme["towns"]["halo"], stroke_width=outline_mm(theme, 0.5)
-        )
+        canvas.tip("park")
+        canvas.rect(x0, y - 2.3, 7, 4.6, fill=modern["park"], fill_opacity=modern["park_opacity"], **edge)
+        canvas.end()
+        canvas.tip("market")
+        draw_market(canvas, theme, x0 + 11.3, y, 1.15)
+        canvas.end()
+        canvas.tip("place")
+        dot: Attrs = {"stroke": theme["towns"]["halo"], "stroke_width": outline_mm(theme, 0.5)}
+        canvas.circle(x0 + 17, y, 1.5, fill=modern["border"], **dot)
+        canvas.end()
 
     def name_key(y: float) -> None:
         text: Attrs = {"font_family": font, "font_weight": 600, "font_style": "italic", "fill": modern["border"]}
@@ -652,9 +655,7 @@ def draw_title(scene: Scene) -> None:
         ("built", "Zona construida (2021)", line_key(modern["color"], modern["dot_mm"] * 1.6, "0 1.7")),
         ("cdmx", "Límite de la Ciudad de México hoy", border_key),
         ("avenue", "Avenida de hoy", avenue_key),
-        ("park", "Parque de hoy", park_key),
-        ("market", "Mercado de hoy", lambda y: draw_market(canvas, theme, x0 + 9, y, 1.3)),
-        ("place", "Lugar de hoy", place_key),
+        ("layer:places", TODAY_NOTE, today_key),
         ("name", "Nombre de hoy", name_key),
     ]
     for i, (tip, name, draw_key) in enumerate(rows):

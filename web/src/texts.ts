@@ -71,6 +71,7 @@ export const UI = {
   goTo: t("Ir a", "Go to"),
   options: t("Opciones", "Options"),
   close: t("Cerrar", "Close"),
+  reset: t("Restablecer opciones", "Reset options"),
   about: t("Sobre el mapa", "About the map"),
   download: t("Descargar esta versión (SVG)", "Download this version (SVG)"),
   loading: t("Cargando el mapa…", "Loading the map…"),

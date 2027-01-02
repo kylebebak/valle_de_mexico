@@ -23,44 +23,16 @@ const NARROW = matchMedia("(max-width: 760px)");
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const [stage, panel, tipBox, about, loading] = [$("stage"), $("panel"), $("tip"), $<HTMLDialogElement>("about"), $("loading")];
 
-// What the visitor chose. The URL keeps it, so a view can be shared, and the browser remembers it for the next visit.
-// The URL goes first: a shared link looks the same for everyone, and only replaces what's remembered if it's changed.
-const STORAGE_KEY = "valle-de-mexico";
-type Choices = Partial<{ theme: string; language: string; off: string[]; panelOpen: boolean }>;
-
+// What the visitor chose. It's kept only in the URL, so a view can be shared, and the plain address always starts over.
 const query = new URLSearchParams(location.search);
 const switches = LAYER_GROUPS.flatMap((g) => g.switches);
-const shared = query.has("colors") || query.has("off") || query.has("at");
-const saved = readChoices();
-const offIds = query.get("off")?.split(",") ?? (!shared && Array.isArray(saved.off) ? saved.off : OFF_AT_FIRST);
+const offIds = query.get("off")?.split(",") ?? OFF_AT_FIRST;
 const state = {
-  theme: query.get("colors") ?? (shared ? "codex" : (saved.theme ?? "codex")),
-  language: (query.get("lang") ?? saved.language ?? (navigator.language.startsWith("es") ? "es" : "en")) as Language,
+  theme: query.get("colors") ?? "codex",
+  language: (query.get("lang") ?? (navigator.language.startsWith("es") ? "es" : "en")) as Language,
   off: new Set(offIds.filter((id) => switches.some((s) => s.id === id))),
-  panelOpen: !NARROW.matches && saved.panelOpen !== false,
+  panelOpen: !NARROW.matches,
 };
-
-/** Storage can be blocked, or hold something old. The page works without it. */
-function readChoices(): Choices {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-}
-
-let panelBeforeFullScreen: boolean | undefined;
-
-function saveChoices(): void {
-  const { theme, language, off } = state;
-  const panelOpen = panelBeforeFullScreen ?? state.panelOpen;
-  const choices: Choices = { theme, language, off: [...off], panelOpen: NARROW.matches ? saved.panelOpen : panelOpen };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(choices));
-  } catch {
-    // see readChoices
-  }
-}
 if (!(state.theme in NAME_BY_THEME)) state.theme = "codex";
 if (state.language !== "es" && state.language !== "en") state.language = "en";
 
@@ -183,6 +155,8 @@ function toggleFullScreen(): void {
   change.catch(console.error);
 }
 
+let panelBeforeFullScreen: boolean | undefined;
+
 /** Full screen starts with only the map; the options are still one click away, and come back afterwards. */
 document.addEventListener("fullscreenchange", () => {
   const wasWhole = view.showsWholeSheet;
@@ -218,7 +192,6 @@ function drawControls(): void {
     textContent: state.panelOpen ? "✕" : say("options"),
     onclick: () => {
       state.panelOpen = !state.panelOpen;
-      saveChoices();
       drawControls();
       panel.querySelector<HTMLElement>(".toggle")!.focus();
     },
@@ -235,10 +208,7 @@ function drawControls(): void {
       swatch.append(stripe);
     }
     const input = element("input", { type: "radio", name: "theme", checked: theme === state.theme });
-    input.onchange = () => {
-      showTheme(theme).catch(console.error);
-      saveChoices();
-    };
+    input.onchange = () => showTheme(theme).catch(console.error);
     return element("label", {}, input, swatch, NAME_BY_THEME[theme][language]);
   });
 
@@ -262,7 +232,6 @@ function drawControls(): void {
       for (const id of changed) on ? state.off.delete(id) : state.off.add(id);
       applyLayers();
       saveUrl();
-      saveChoices();
       sync();
     };
     all.onchange = () => setLayers(ids, all.checked);
@@ -295,6 +264,7 @@ function drawControls(): void {
     element(
       "footer",
       {},
+      element("button", { type: "button", textContent: say("reset"), onclick: () => location.assign(location.pathname) }),
       element("button", { type: "button", textContent: say("about"), onclick: () => about.showModal() }),
       element("button", { type: "button", textContent: say("download"), onclick: () => download().catch(console.error) }),
     ),
@@ -337,7 +307,6 @@ function setLanguage(language: Language): void {
   hideTip();
   drawControls();
   saveUrl();
-  saveChoices();
 }
 
 about.addEventListener("click", (e) => e.target === about && about.close()); // outside the text
