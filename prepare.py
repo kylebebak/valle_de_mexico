@@ -136,6 +136,8 @@ QUERY_BY_FILE: dict[str, str] = {
         way["name"~"^Mercado de (Flores )?Jamaica$"](19.40,-99.13,19.42,-99.11);
         way["leisure"="park"]["name"~"^Alameda de Santa Mar[ií]a La Ribera$",i](19.44,-99.17,19.46,-99.15);
         rel["highway"="pedestrian"]["name"="Plaza de la República"](19.43,-99.16,19.44,-99.15);
+        way["leisure"="garden"]["name"="Plaza Jardín Centenario"](19.34,-99.17,19.36,-99.15);
+        rel["highway"="pedestrian"]["name"="Plaza Hidalgo"](19.34,-99.17,19.36,-99.15);
         rel["boundary"="administrative"]["name"="Nonoalco Tlatelolco"](19.44,-99.16,19.47,-99.12);
         way["place"]["name"="Unidad Habitacional Villa Olímpica"](19.28,-99.21,19.32,-99.17);
         rel["leisure"]["name"~"^Centro Deportivo .Villa Olímpica"](19.28,-99.21,19.32,-99.17);
@@ -328,6 +330,16 @@ def read_modern_places() -> dict[str, GeoJson]:
             [Polygon(p.exterior) for p in polygons_in(area_by_name["Plaza de la República"])]
         ),
         "Viveros": area_by_name["Vivero Coyoacán"],
+        # Two plazas with a street between them, joined: in practice they're one place
+        "Centro de Coyoacán": unary_union(
+            [
+                Polygon(p.exterior).buffer(12, join_style="mitre")
+                for name in ("Plaza Jardín Centenario", "Plaza Hidalgo")
+                for p in polygons_in(area_by_name[name])
+            ]
+        )
+        .buffer(-12, join_style="mitre")
+        .simplify(4),
         "Bosque de Tlalpan": area_by_name["Bosque de Tlalpan"],
         "Desierto de los Leones": area_by_name["Parque Nacional Desierto de los Leones"],
         "Cerro de la Estrella": area_by_name["Parque Nacional Cerro de la Estrella"],

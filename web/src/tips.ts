@@ -25,7 +25,7 @@ const PEOPLE_BY_GROUP: Record<string, Text> = {
 };
 
 const TOWN_NOTES: Record<string, Text> = {
-  Tenochtitlan: t("Capital mexica y cabeza de la Triple Alianza.", "Mexica capital and head of the Triple Alliance."),
+  Tenochtitlan: t("Capital mexica y cabeza de la Triple Alianza, con Tlacopan y Texcoco.", "Mexica capital and head of the Triple Alliance with Tlacopan and Texcoco."),
   Texcoco: t("Capital acolhua, parte de la Triple Alianza.", "Acolhua capital, part of the Triple Alliance."),
   Tlacopan: t("Parte de la Triple Alianza, con Tenochtitlan y Texcoco.", "Part of the Triple Alliance, with Tenochtitlan and Texcoco."),
   Azcapotzalco: t("Capital tepaneca hasta que la derrotó la Triple Alianza, hacia 1428.", "Tepanec capital until the Triple Alliance defeated it, around 1428."),
@@ -100,6 +100,7 @@ const ENTRY_BY_KEY: Record<string, Entry> = {
   "place:Nonoalco-Tlatelolco": e(t("Tlatelolco, hoy", "Tlatelolco today"), "La colonia Nonoalco-Tlatelolco, con el gran conjunto de edificios que se inauguró en 1964.", "The Nonoalco-Tlatelolco neighborhood, with the large housing complex that opened in 1964."),
   "place:Alameda": e("Alameda Central", "Parque en el centro de la ciudad.", "Park in the center of the city."),
   "place:Parque México": e("Parque México", "En la colonia Hipódromo, en la Condesa.", "In the Condesa area."),
+  "place:Centro de Coyoacán": e("Centro de Coyoacán", "El Jardín Centenario y la Plaza Hidalgo, a su tamaño real.", "The Jardín Centenario and the Plaza Hidalgo, at their true size."),
   "place:Viveros": e("Viveros de Coyoacán", "Parque y vivero de árboles.", "Park and tree nursery."),
   "place:Chapultepec": e(t("Bosque de Chapultepec", "Chapultepec Park")),
   "place:Chapultepec I": e(t("Bosque de Chapultepec", "Chapultepec Park"), "Primera sección.", "First section."),

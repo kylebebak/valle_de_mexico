@@ -34,7 +34,8 @@ from places import (
 )
 
 HOUSING = ("Nonoalco-Tlatelolco", "Villa Olímpica")
-SMALL_PARKS = ("Alameda", "Parque México")  # drawn on top of the roads, which would hide them
+# Drawn on top of the roads and the towns, which would hide them
+SMALL_PARKS = ("Alameda", "Parque México", "Centro de Coyoacán")
 SHADED_MARKETS = ("Central de Abasto",)  # big enough to show their real outline
 INSET_PARKS = ("Alameda de Santa María la Ribera", "Plaza de la República")
 INSET_SHADED_MARKETS = ("La Merced", "Jamaica", "La Lagunilla", "Tepito")
@@ -443,8 +444,11 @@ def draw_modern_places(scene: Scene) -> None:
     font: Attrs = {"font_family": scene.theme["labels"]["font"], "font_weight": 700, "font_style": "italic"}
     canvas.group("modern-places")
     for name in SMALL_PARKS:
+        area = shape(scene.layers["modern_places"][name])
         canvas.tip(f"place:{name}")
-        draw_area(canvas, scene.theme, shape(scene.layers["modern_places"][name]), "park", 0.4 * k)
+        if name == "Centro de Coyoacán":  # it's on top of the town's dot, which would show through
+            canvas.shape(area, fill=style["casing"])
+        draw_area(canvas, scene.theme, area, "park", 0.4 * k)
         canvas.end()
     for place in MODERN_PLACES:
         x, y = canvas.lonlat(place.lon, place.lat)

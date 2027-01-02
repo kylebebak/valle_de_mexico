@@ -136,6 +136,7 @@ MODERN_PLACES: list[ModernPlace] = [
     ModernPlace("Alameda", -99.1440, 19.4348, 7, 6.4, "end"),
     ModernPlace("El Ángel", -99.1677, 19.4270, 2, 5.5, "middle", True),
     ModernPlace("Parque\nMéxico", -99.1695, 19.4123, 2.4, 0.4, "start"),
+    ModernPlace("Centro de\nCoyoacán", -99.1631, 19.3486, 3.9, 15.6, "middle"),
     ModernPlace("Viveros", -99.1773, 19.3540, -1.2, 1.6, "end"),
     ModernPlace("UNAM", -99.1861, 19.3216, 0, 1.7, "middle"),
     ModernPlace("MNA", -99.1866, 19.4261, -3, 5.4, "middle", True),
