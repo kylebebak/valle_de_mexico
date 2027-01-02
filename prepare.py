@@ -134,6 +134,8 @@ QUERY_BY_FILE: dict[str, str] = {
         way["landuse"]["name"="Central de Abasto de la Ciudad de México"](19.35,-99.12,19.39,-99.07);
         way["amenity"="marketplace"]["name"~"Merced$|Lagunilla|Tepito$"](19.42,-99.14,19.45,-99.11);
         way["name"~"^Mercado de (Flores )?Jamaica$"](19.40,-99.13,19.42,-99.11);
+        way["leisure"="park"]["name"~"^Alameda de Santa Mar[ií]a La Ribera$",i](19.44,-99.17,19.46,-99.15);
+        rel["highway"="pedestrian"]["name"="Plaza de la República"](19.43,-99.16,19.44,-99.15);
         rel["boundary"="administrative"]["name"="Nonoalco Tlatelolco"](19.44,-99.16,19.47,-99.12);
         way["place"]["name"="Unidad Habitacional Villa Olímpica"](19.28,-99.21,19.32,-99.17);
         rel["leisure"]["name"~"^Centro Deportivo .Villa Olímpica"](19.28,-99.21,19.32,-99.17);
@@ -320,6 +322,11 @@ def read_modern_places() -> dict[str, GeoJson]:
         "Chapultepec III": west,
         "Alameda": area_by_name["Alameda Central"],
         "Parque México": area_by_name["Parque México"],
+        "Alameda de Santa María la Ribera": area_by_name["Alameda de Santa Maria La Ribera"],
+        # Without the holes that the monument and the planters leave in the pavement
+        "Plaza de la República": unary_union(
+            [Polygon(p.exterior) for p in polygons_in(area_by_name["Plaza de la República"])]
+        ),
         "Viveros": area_by_name["Vivero Coyoacán"],
         "Bosque de Tlalpan": area_by_name["Bosque de Tlalpan"],
         "Desierto de los Leones": area_by_name["Parque Nacional Desierto de los Leones"],

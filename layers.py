@@ -36,6 +36,7 @@ from places import (
 HOUSING = ("Nonoalco-Tlatelolco", "Villa Olímpica")
 SMALL_PARKS = ("Alameda", "Parque México")  # drawn on top of the roads, which would hide them
 SHADED_MARKETS = ("Central de Abasto",)  # big enough to show their real outline
+INSET_PARKS = ("Alameda de Santa María la Ribera", "Plaza de la República")
 INSET_SHADED_MARKETS = ("La Merced", "Jamaica", "La Lagunilla", "Tepito")
 DOT_TILE_MM = 25
 TRACE_CELL_M = 20
@@ -211,7 +212,7 @@ def draw_parks(scene: Scene) -> None:
             canvas.layer("markets")
             draw_area(canvas, scene.theme, shape(geometry), "market", scene.k)
             canvas.end()
-        elif name not in (*SMALL_PARKS, *INSET_SHADED_MARKETS):
+        elif name not in (*SMALL_PARKS, *INSET_PARKS, *INSET_SHADED_MARKETS):
             draw_area(canvas, scene.theme, shape(geometry), "park", scene.k)
         canvas.end()
     canvas.end()

@@ -16,6 +16,7 @@ import relief
 from canvas import Attrs, Box, Canvas, Frame, Theme, sheet_canvas
 from geo import MODERN, TO_UTM
 from layers import (
+    INSET_PARKS,
     INSET_SHADED_MARKETS,
     Scene,
     altepetl_color,
@@ -273,6 +274,10 @@ def draw_inset(scene: Scene) -> None:
     canvas.tip("place:Zócalo")
     draw_area(canvas, theme, cityplan.ZOCALO, "park")
     canvas.end()
+    for name in INSET_PARKS:
+        canvas.tip(f"place:{name}")
+        draw_area(canvas, theme, shape(scene.layers["modern_places"][name]), "park")
+        canvas.end()
     canvas.end()
     draw_dike_and_causeways(canvas, theme)
     canvas.layer("modern_places")
@@ -298,6 +303,12 @@ def draw_inset(scene: Scene) -> None:
     canvas.layer("modern_places")
     canvas.tip("place:Alameda")
     canvas.text(x - 7, y + 5.2, "Alameda", 5, halo, 0, **modern_text)
+    canvas.end()
+    santa_maria = shape(scene.layers["modern_places"]["Alameda de Santa María la Ribera"])
+    x, y = canvas.xy(santa_maria.centroid.x, santa_maria.bounds[1])
+    canvas.tip("place:Alameda de Santa María la Ribera")
+    for i, line in enumerate(("Alameda de Santa", "María la Ribera")):
+        canvas.text(x, y + 5.2 + i * 5, line, 5, halo, 0, **modern_text)
     canvas.end()
     canvas.tip("place:Nonoalco-Tlatelolco")
     canvas.text(left + 90.5, top + 46.3, "Tlatelolco hoy", 5, halo, 13, **modern_text)

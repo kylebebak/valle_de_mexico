@@ -214,7 +214,6 @@ INSET_PLACES: list[ModernPlace] = [
     ModernPlace("MUNAL", -99.1394, 19.4365, 8, -4.6, "middle", True),
     ModernPlace("Bellas Artes", -99.1413, 19.4355, 7, 12.5, "middle", True),
     ModernPlace("Monumento a\nla Revolución", -99.1546, 19.4362, 0, 9, "middle", True),
-    ModernPlace("Kiosco Morisco", -99.1568, 19.4497, 0, 8.5, "middle", True),
     ModernPlace("Catedral", -99.1332, 19.4338, -4.2, 25, "end"),
     ModernPlace("Palacio Nacional", -99.13076, 19.43323, 11.5, 6.2, "start"),
 ]
