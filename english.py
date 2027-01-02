@@ -49,7 +49,7 @@ ENGLISH_BY_SPANISH: dict[str, str] = {
     "Casas de Moctezuma II": "Palace of Moctezuma II",
     "Palacio de Axayácatl": "Palace of Axayácatl",
     "Plaza principal (Zócalo)": "Main plaza (Zócalo)",
-    "Palacio del tlilancalqui": "Palace of the tlilancalqui",
+    "Palacio del tlillancalqui": "Tlillancalqui's palace",
     "Casa de las Fieras": "House of Wild Beasts",
     "Tianguis de Moyotlan": "Market of Moyotlan",
     "Teocalli de Xoloco": "Temple of Xoloco",

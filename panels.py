@@ -56,7 +56,7 @@ LANDMARKS: list[str] = [
     "Palacio de Axayácatl",
     "Cuicacalco",
     "Plaza principal (Zócalo)",
-    "Palacio del tlilancalqui",
+    "Palacio del tlillancalqui",
     "Casa de las Fieras",
     "Tianguis de Moyotlan",
     "Huitznáhuac",
