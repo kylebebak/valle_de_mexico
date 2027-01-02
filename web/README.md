@@ -45,13 +45,3 @@ npm run deploy   # build + publish to Cloudflare (needs `npx wrangler login` onc
 | Panning and zooming | `src/view.ts` |
 | English on the map itself | `../english.py` |
 | What has a tip or belongs to a layer | `canvas.tip(...)` and `canvas.layer(...)` in the Python code |
-
-## Plan
-
-- [x] 1. Export from Python: layers, tips, English, mountains apart
-- [x] 2. Page: zoom, colors, layers, language, tips, about, download
-- [ ] 3. Try it on real phones, and on Windows or Android for the substitute fonts
-- [ ] 4. Read the tips and translations once more. Some facts in the tips are general knowledge that wasn't checked against the sources in the main README, such as dates
-- [x] 5. License for the published map: CC BY-SA 4.0, because the base map of the lakes is share-alike
-- [x] 6. Publish at [valle-de-mexico.kylebebak.workers.dev](https://valle-de-mexico.kylebebak.workers.dev), and link to it from the main README
-- [ ] Maybe: a print-ready PDF for each color scheme. They're about 13 MB each
