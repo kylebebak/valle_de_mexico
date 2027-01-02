@@ -110,6 +110,7 @@ const ENTRY_BY_KEY: Record<string, Entry> = {
   "place:Desierto de los Leones": e("Desierto de los Leones", "Parque nacional. Es un bosque, no un desierto.", "National park. It's a forest, not a desert."),
   "place:Ex convento": e("Ex convento del Desierto de los Leones"),
   "place:Los Dinamos": e("Los Dinamos", "El bosque del río Magdalena. El contorno es aproximado.", "The forest of the Magdalena river. The outline is approximate."),
+  "place:Zona Arqueológica de Teotihuacán": e(t("Zona Arqueológica de Teotihuacán", "Teotihuacán archaeological site"), "Las pirámides y el centro de la ciudad antigua, que en 1519 llevaba siglos en ruinas.", "The pyramids and the center of the ancient city, which had been in ruins for centuries by 1519."),
   "place:Cerro de la Estrella": e("Cerro de la Estrella", "Aquí se encendía el Fuego Nuevo cada 52 años.", "The New Fire was lit here every 52 years."),
   "place:Xochimilco": e("Xochimilco", "Zona protegida de chinampas: lo que queda del paisaje del lago.", "Protected chinampa zone: what's left of the lake landscape."),
   "place:Pachuca": e("Pachuca", "Capital del estado de Hidalgo.", "Capital of the state of Hidalgo."),

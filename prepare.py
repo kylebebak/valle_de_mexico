@@ -138,6 +138,7 @@ QUERY_BY_FILE: dict[str, str] = {
         rel["highway"="pedestrian"]["name"="Plaza de la República"](19.43,-99.16,19.44,-99.15);
         way["leisure"="garden"]["name"="Plaza Jardín Centenario"](19.34,-99.17,19.36,-99.15);
         rel["highway"="pedestrian"]["name"="Plaza Hidalgo"](19.34,-99.17,19.36,-99.15);
+        way["historic"]["name"="Zona de Monumentos Arqueologicos de Teotihuacan"](19.66,-98.88,19.72,-98.82);
         rel["boundary"="administrative"]["name"="Nonoalco Tlatelolco"](19.44,-99.16,19.47,-99.12);
         way["place"]["name"="Unidad Habitacional Villa Olímpica"](19.28,-99.21,19.32,-99.17);
         rel["leisure"]["name"~"^Centro Deportivo .Villa Olímpica"](19.28,-99.21,19.32,-99.17);
@@ -344,6 +345,7 @@ def read_modern_places() -> dict[str, GeoJson]:
         "Desierto de los Leones": area_by_name["Parque Nacional Desierto de los Leones"],
         "Cerro de la Estrella": area_by_name["Parque Nacional Cerro de la Estrella"],
         "Xochimilco": area_by_name["Ejidos de Xochimilco y San Gregorio Atlapulco"],
+        "Zona Arqueológica de Teotihuacán": area_by_name["Zona de Monumentos Arqueologicos de Teotihuacan"],
         "UNAM": area_by_name["Universidad Nacional Autónoma de México"],
         "Central de Abasto": area_by_name["Central de Abasto de la Ciudad de México"],
         **{
